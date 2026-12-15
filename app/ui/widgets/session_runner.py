@@ -50,9 +50,8 @@ class SessionRunner(QWidget):
         stats.addWidget(self._finger)
         layout.addLayout(stats)
 
-        self.view = TypingView()
-        self.view.setMinimumHeight(140)
-        layout.addWidget(self.view)
+        self.view = TypingView()   # min height fits 3 lines
+        layout.addWidget(self.view, 1)
         self.keyboard = VirtualKeyboard()
         layout.addWidget(self.keyboard)
 

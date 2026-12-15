@@ -1,10 +1,10 @@
 # Linux Typing Academy — Development Status
 
-Last updated: 2026-12-15 (v0.1.1 — QA/security audit release)
+Last updated: 2026-12-15 (v0.1.2 — typing-view scrolling fix)
 
 ## Current state
 
-**Complete application, version 0.1.1.** Built phase by phase
+**Complete application, version 0.1.2.** Built phase by phase
 (1–10) in one continuous development run after the user approved the
 architecture and asked for only the final outcome.
 
@@ -135,3 +135,21 @@ GitHub release v0.1.1 created as DRAFT; asset upload from the
 assistant side fails (uploads.github.com), so the user attaches the
 files in the browser and publishes. Mint hardware + real IME limits
 unchanged.
+
+## Typing-view scrolling fix (2026-12-15, v0.1.2)
+
+First real-hardware feedback: user ran the app on his Linux Mint PC
+and reported in Accuracy Training that "all the words which i have to
+type is not displaying. it is fixed at a certain place" — screenshot
+showed one fully-typed line with 138 characters remaining invisible.
+Root cause: the typing view's 140 px height fitted exactly one line
+under the old paint formula (1.55 line spacing), and that line was the
+previous one, so current/upcoming text was never painted. Reproduced
+offscreen at 900x140 (identical one-line display). Fix: tighter line
+spacing, minimum height fitting three lines, visible-line calculation
+from real geometry, scroll logic guaranteeing the current line is
+visible and never last while upcoming text exists, view stretches in
+the session layout. Applies everywhere the typing view is used,
+English and Bengali. Six regression tests added
+(tests/test_typing_view.py); suite 87 -> 93 passed. All formats
+rebuilt as 0.1.2; GitHub release draft retargeted to v0.1.2.

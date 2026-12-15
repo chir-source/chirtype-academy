@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.1.2 — 2026-12-15
+
+- Fixed typing text not scrolling (reported from a real Linux Mint
+  PC): the practice view fitted only one line and showed the previous
+  line, so upcoming words were invisible. The view now always shows
+  at least three lines — previous, current and upcoming — and scrolls
+  as typing advances, in Practice, Lessons, Tests, Accuracy Training,
+  Custom Practice and games, English and Bengali. Regression tests
+  added (suite 87 → 93 tests).
+
 ## 0.1.1 — 2026-12-15
 
 Professional QA + security audit release. Verified bugs fixed

@@ -31,10 +31,32 @@ class TypingView(QWidget):
         self._preedit = ""
         self._font_size = 20
         self.setAccessibleName("Typing practice text")
-        self._layout_cache = None   # (id(session), width, font_size, lines)
+        self._layout_cache = None   # (cache_key, lines)
         self.setFocusPolicy(Qt.FocusPolicy.StrongFocus)
         self.setAttribute(Qt.WidgetAttribute.WA_InputMethodEnabled, True)
-        self.setMinimumHeight(132)
+        self._update_minimum_height()
+
+    # Geometry: three lines must always fit (previous, current, next).
+    # The old 140 px height + 1.55 line spacing fitted ONE line by the
+    # paint formula, and that line was the previous one — the user
+    # typed the upcoming line blind (reported on Mint, 2026-12-15).
+    _MARGIN_X = 22
+    _MARGIN_Y = 14
+    _LINE_SPACING = 1.35
+
+    def _font(self) -> QFont:
+        font = QFont("Noto Sans")
+        font.setPointSize(self._font_size)
+        return font
+
+    def _line_height(self, metrics: QFontMetrics) -> int:
+        return max(int(metrics.height() * self._LINE_SPACING), 1)
+
+    def _update_minimum_height(self) -> None:
+        metrics = QFontMetrics(self._font())
+        height = (2 * self._MARGIN_Y + metrics.height()
+                  + 2 * self._line_height(metrics))
+        self.setMinimumHeight(height)
 
     # -- configuration -------------------------------------------------
     def set_session(self, session: TypingSession) -> None:
@@ -53,6 +75,8 @@ class TypingView(QWidget):
 
     def set_font_size(self, points: int) -> None:
         self._font_size = points
+        self._layout_cache = None
+        self._update_minimum_height()
         self.update()
 
     # -- input ---------------------------------------------------------
@@ -147,6 +171,60 @@ class TypingView(QWidget):
             lines.append(line)
         return lines
 
+    def _ensure_layout(self, metrics: QFontMetrics):
+        # Cache line layout: recomputing it on every keystroke repaint
+        # made long custom texts (200 KB) take >1 s per paint.
+        cache_key = (id(self.session), len(self.session.target),
+                     self.width(), self._font_size)
+        if self._layout_cache and self._layout_cache[0] == cache_key:
+            return self._layout_cache[1]
+        lines = self._layout_lines(metrics,
+                                   self.width() - 2 * self._MARGIN_X)
+        self._layout_cache = (cache_key, lines)
+        return lines
+
+    def visible_range(self):
+        """(first_line, end_line, current_line, max_lines) as painted.
+
+        The current line is always visible and, whenever upcoming text
+        exists and space allows, is never the last visible line — the
+        user must always see the words they are about to type.
+        """
+        if self.session is None:
+            return (0, 0, 0, 0)
+        metrics = QFontMetrics(self._font())
+        lines = self._ensure_layout(metrics)
+        if not lines:
+            return (0, 0, 0, 0)
+        line_h = self._line_height(metrics)
+        usable = self.height() - 2 * self._MARGIN_Y - metrics.height()
+        max_lines = max(usable // line_h + 1, 1)
+        position = self.session.position
+        current_line = len(lines) - 1
+        for idx, line in enumerate(lines):
+            if line and line[-1][0] >= position:
+                current_line = idx
+                break
+        if max_lines >= 3:
+            first = current_line - 1          # previous, current, next
+        elif max_lines == 2:
+            first = current_line              # current, next
+        else:
+            first = current_line              # current only
+        first = max(0, min(first, len(lines) - max_lines))
+        return (first, min(first + max_lines, len(lines)),
+                current_line, max_lines)
+
+    def visible_text(self) -> str:
+        """Text of the lines currently painted (for tests/diagnostics)."""
+        if self.session is None:
+            return ""
+        lines = self._ensure_layout(QFontMetrics(self._font()))
+        first, end, _current, _max = self.visible_range()
+        return "\n".join(
+            "".join(cluster for _i, cluster, _x, _w in line)
+            for line in lines[first:end])
+
     def paintEvent(self, event) -> None:  # noqa: N802
         painter = QPainter(self)
         painter.setRenderHint(QPainter.RenderHint.Antialiasing)
@@ -158,34 +236,16 @@ class TypingView(QWidget):
                              "Choose an exercise to begin.")
             painter.end()
             return
-        font = QFont("Noto Sans")
-        font.setPointSize(self._font_size)
+        font = self._font()
         # Bengali fallback is automatic via fontconfig/Qt shaping.
         painter.setFont(font)
         metrics = QFontMetrics(font)
-        margin = 22
-        line_h = int(metrics.height() * 1.55)
-        # Cache line layout: recomputing it on every keystroke repaint
-        # made long custom texts (200 KB) take >1 s per paint.
-        cache_key = (id(self.session), len(self.session.target),
-                     self.width(), self._font_size)
-        if self._layout_cache and self._layout_cache[0] == cache_key:
-            lines = self._layout_cache[1]
-        else:
-            lines = self._layout_lines(metrics, self.width() - 2 * margin)
-            self._layout_cache = (cache_key, lines)
-        # Keep the current line visible (show from a line before it).
-        current_line = 0
-        for idx, line in enumerate(lines):
-            if any(i == self.session.position for i, *_ in line):
-                current_line = idx
-                break
-            if line and line[-1][0] < self.session.position:
-                current_line = idx
-        first = max(current_line - 1, 0)
-        max_lines = max((self.height() - 2 * margin) // line_h, 1)
-        y = margin + metrics.ascent()
-        for line in lines[first:first + max_lines]:
+        margin = self._MARGIN_X
+        line_h = self._line_height(metrics)
+        lines = self._ensure_layout(metrics)
+        first, end, _current, _max = self.visible_range()
+        y = self._MARGIN_Y + metrics.ascent()
+        for line in lines[first:end]:
             for index, cluster, x, w in line:
                 state = self.session.states[index]
                 is_current = index == self.session.position
@@ -214,7 +274,8 @@ class TypingView(QWidget):
             painter.setFont(pre_font)
             painter.drawText(margin, self.height() - 12,
                              f"Composing: {self._preedit}")
-        if not self.hasFocus() and not self.session.finished:
+        if (not self.hasFocus() and not self.session.finished
+                and not self.session.started):
             painter.setPen(QColor(p.muted))
             hint_font = QFont(self.font())
             hint_font.setPointSize(10)
