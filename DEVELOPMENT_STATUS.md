@@ -280,9 +280,8 @@ in Windows filenames x2, stat-card overflow with Segoe UI),
 `--smoke-test`/`--version`. Asset names: ChirType-Academy-0.4.0-
 Windows-Setup.exe / -Windows-Portable.zip / -Linux-amd64.deb /
 -Linux-x86_64.AppImage / -Linux-Portable.tar.gz / -Source.zip.
-Repo slug stays chir-source/linux-typing-academy (rename optional
-later; GitHub redirects old slug, but not done without Sathi's
-explicit go-ahead). Real Windows build via GitHub Actions
+Repo renamed 2026-12-15 at Sathi's instruction to
+chir-source/chirtype-academy (old slug redirects). Real Windows build via GitHub Actions
 windows-latest (`.github/workflows/build-windows.yml`, read-only
 permissions; workflow_dispatch via API token returned 403
 "Resource not accessible by personal access token", so builds are
