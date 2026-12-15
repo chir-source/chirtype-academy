@@ -21,7 +21,7 @@ ENV_DATA_DIR = "TYPING_ACADEMY_DATA_DIR"
 # Per-profile setting keys and their defaults. Values are stored
 # JSON-encoded in the settings table (see DATABASE_DESIGN.md).
 SETTING_DEFAULTS: dict[str, object] = {
-    "theme": "dark",          # "dark" | "light"
+    "theme": "dark",          # dark|light|ocean|forest|sunset|violet
     "font_size": 11,          # points, UI base font
     "sound_on": False,        # key sounds arrive in Phase 2
     "cursor_style": "block",  # "block" | "underline" | "bar" (Phase 2)

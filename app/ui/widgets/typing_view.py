@@ -262,7 +262,7 @@ class TypingView(QWidget):
                         painter.drawText(draw_x, y, "␣")
                     continue
                 if state is UnitState.CORRECT:
-                    painter.setPen(QColor("#2ea043" if p.name == "dark" else "#1a7f37"))
+                    painter.setPen(QColor(p.success))
                 elif state is UnitState.INCORRECT:
                     painter.setPen(QColor(p.danger))
                 else:

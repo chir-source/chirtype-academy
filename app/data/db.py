@@ -18,7 +18,7 @@ from pathlib import Path
 
 log = logging.getLogger(__name__)
 
-SCHEMA_VERSION = 3
+SCHEMA_VERSION = 4
 
 _SCHEMA_V1 = """
 CREATE TABLE profiles (
@@ -156,8 +156,34 @@ CREATE TABLE key_daily_stats (
 );
 """
 
+# v4: 30/45/60-day schedule plans. Only the plan parameters and
+# per-day completion are stored; the days are regenerated
+# deterministically by app/engine/schedule.py.
+_SCHEMA_V4 = """
+CREATE TABLE schedule_plans (
+    id            INTEGER PRIMARY KEY,
+    profile_id    INTEGER NOT NULL REFERENCES profiles(id) ON DELETE CASCADE,
+    language      TEXT NOT NULL CHECK (language IN ('en','bn')),
+    length_days   INTEGER NOT NULL CHECK (length_days IN (30, 45, 60)),
+    start_date    TEXT NOT NULL,
+    daily_minutes INTEGER NOT NULL CHECK (daily_minutes BETWEEN 5 AND 60),
+    is_active     INTEGER NOT NULL DEFAULT 1 CHECK (is_active IN (0, 1)),
+    created_at    TEXT NOT NULL
+);
+CREATE UNIQUE INDEX idx_schedule_one_active
+    ON schedule_plans (profile_id, language) WHERE is_active = 1;
+CREATE TABLE schedule_completions (
+    plan_id      INTEGER NOT NULL REFERENCES schedule_plans(id)
+                 ON DELETE CASCADE,
+    day_number   INTEGER NOT NULL CHECK (day_number BETWEEN 1 AND 60),
+    completed_at TEXT NOT NULL,
+    PRIMARY KEY (plan_id, day_number)
+);
+"""
+
 # version -> SQL script that upgrades version-1 to version
-MIGRATIONS: dict[int, str] = {1: _SCHEMA_V1, 2: _SCHEMA_V2, 3: _SCHEMA_V3}
+MIGRATIONS: dict[int, str] = {1: _SCHEMA_V1, 2: _SCHEMA_V2, 3: _SCHEMA_V3,
+                              4: _SCHEMA_V4}
 
 
 class DatabaseError(RuntimeError):

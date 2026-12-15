@@ -1,3 +1,14 @@
+linux-typing-academy (0.3.0) stable; urgency=medium
+
+  * Six colour themes (Midnight, Daylight, Deep Ocean, Forest,
+    Sunset, Royal Violet) with gradient shading, shaded stat cards,
+    live preview in Settings, WCAG contrast checked in tests.
+  * 30-60 Day Schedule: day-by-day 30/45/60-day plans (English and
+    Bengali) with lessons, drills, checkpoint tests, rest days,
+    catch-up, streak and one-click starts; schema v4 migration.
+
+ -- Sathi Patra  Tue, 15 Dec 2026 17:30:00 +0530
+
 linux-typing-academy (0.2.0) stable; urgency=medium
 
   * Fix result-panel stats overlapping/clipping on Learn page

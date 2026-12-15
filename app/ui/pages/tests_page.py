@@ -97,6 +97,16 @@ class TestsPage(QWidget):
                 f"{r['net_wpm']:.0f} WPM ({r['accuracy']:.1f}%)")
         self._records_label.setText("Personal records — " + " · ".join(parts))
 
+    def start_test_preset(self, seconds: int, language: str) -> None:
+        """One-click start from the schedule (checkpoint/final test)."""
+        lang_idx = self._language.findData(language)
+        if lang_idx >= 0:
+            self._language.setCurrentIndex(lang_idx)
+        dur_idx = self._duration.findData(int(seconds))
+        if dur_idx >= 0:
+            self._duration.setCurrentIndex(dur_idx)
+        self.start_test()
+
     def start_test(self) -> None:
         language = self._language.currentData()
         duration = int(self._duration.currentData())

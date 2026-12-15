@@ -48,7 +48,10 @@ def seed(db, profile_id):
 
 
 def grab(window, app, name):
-    app.processEvents()
+    # Layouts (esp. the 45-card schedule list) need a few passes
+    # to settle; one processEvents left controls overlapping.
+    for _ in range(4):
+        app.processEvents()
     path = OUT / name
     window.grab().save(str(path))
     print(path, path.stat().st_size)
@@ -82,7 +85,7 @@ def main():
     window.apply_settings()
 
     # Practice with keyboard, partly typed.
-    window._sidebar.setCurrentRow(2)
+    window._sidebar.setCurrentRow(3)
     window.practice_page.new_exercise()
     runner = window.practice_page.runner
     if runner.session:
@@ -94,19 +97,19 @@ def main():
     grab(window, app, "practice-dark.png")
 
     # Lesson page.
-    window._sidebar.setCurrentRow(1)
+    window._sidebar.setCurrentRow(2)
     window.learn_page._start_exercise()
     grab(window, app, "lesson-dark.png")
 
     # Bengali practice.
-    window._sidebar.setCurrentRow(2)
+    window._sidebar.setCurrentRow(3)
     window.practice_page._language.setCurrentIndex(1)
     window.practice_page.new_exercise()
     grab(window, app, "practice-bengali-dark.png")
     window.practice_page._language.setCurrentIndex(0)
 
     # Test result: run a short session to completion in the runner.
-    window._sidebar.setCurrentRow(3)
+    window._sidebar.setCurrentRow(4)
     window.tests_page.runner.start(
         "the quick brown fox jumps over the lazy dog and runs home",
         "qwerty", time_limit_s=60)
@@ -115,28 +118,57 @@ def main():
         session.feed(cluster)
     session._started_at -= 45
     session._finished_elapsed = 45
-    window.tests_page.runner._on_finished()
+    window.tests_page.runner._complete(completed=True)
     grab(window, app, "test-result-dark.png")
 
     # Statistics, games, accuracy, custom, settings, about.
-    window._sidebar.setCurrentRow(7)
+    window._sidebar.setCurrentRow(8)
     window.statistics_page.refresh()
     grab(window, app, "statistics-dark.png")
-    window._sidebar.setCurrentRow(5)
+    window._sidebar.setCurrentRow(6)
     window.games_page.start_game()
     for _ in range(40):
         window.games_page._tick_falling()
     grab(window, app, "game-falling-dark.png")
-    window._sidebar.setCurrentRow(4)
+    window._sidebar.setCurrentRow(5)
     window.accuracy_page.refresh()
     window.accuracy_page.start_drill()
     grab(window, app, "accuracy-dark.png")
-    window._sidebar.setCurrentRow(6)
+    window._sidebar.setCurrentRow(7)
     grab(window, app, "custom-dark.png")
-    window._sidebar.setCurrentRow(9)
-    grab(window, app, "settings-dark.png")
     window._sidebar.setCurrentRow(10)
+    grab(window, app, "settings-dark.png")
+    window._sidebar.setCurrentRow(11)
     grab(window, app, "about-dark.png")
+    # v0.3.0: colour themes + 30-60 day schedule.
+    from datetime import date as _date
+
+    from app.data.schedule_repository import ScheduleRepository
+    ScheduleRepository(db).create_plan(
+        profile.id, language="en", length_days=45,
+        start_date=_date.today(), daily_minutes=15)
+    settings.set(profile.id, "theme", "ocean")
+    window.apply_settings()
+    window._sidebar.setCurrentRow(0)
+    window.dashboard.refresh()
+    grab(window, app, "dashboard-ocean.png")
+    window._sidebar.setCurrentRow(1)
+    window.schedule_page.refresh()
+    grab(window, app, "schedule-ocean.png")
+    settings.set(profile.id, "theme", "sunset")
+    window.apply_settings()
+    window.schedule_page.refresh()
+    grab(window, app, "schedule-sunset.png")
+    window._sidebar.setCurrentRow(10)
+    window.settings_page.set_profile(profile.id, profile.name)
+    grab(window, app, "settings-sunset.png")
+    settings.set(profile.id, "theme", "violet")
+    window.apply_settings()
+    window._sidebar.setCurrentRow(2)
+    window.learn_page.refresh()
+    grab(window, app, "learn-violet.png")
+    settings.set(profile.id, "theme", "dark")
+    window.apply_settings()
     window.close()
     db.close()
 

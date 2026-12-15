@@ -6,10 +6,12 @@ from PySide6.QtWidgets import QFrame, QLabel, QVBoxLayout
 
 
 class StatCard(QFrame):
-    def __init__(self, label: str, parent=None):
+    def __init__(self, label: str, parent=None, tint: int = 0):
         super().__init__(parent)
         self.setObjectName("statCard")
-        self.setMinimumWidth(150)
+        # Shaded hue per card (theme stylesheet: statCard[tint="N"]).
+        self.setProperty("tint", str(tint % 8))
+        self.setMinimumWidth(132)
         layout = QVBoxLayout(self)
         layout.setContentsMargins(16, 12, 16, 12)
         layout.setSpacing(2)

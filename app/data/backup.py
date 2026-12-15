@@ -96,9 +96,19 @@ def is_valid_backup(path: Path | str) -> bool:
             if any(t in ("trigger", "view") for t, _n in objects):
                 return False
             tables = {name for t, name in objects if t == "table"}
-            if not set(_REQUIRED_COLUMNS) <= tables:
+            required_columns = dict(_REQUIRED_COLUMNS)
+            if version >= 4:
+                # v4 backups must carry the schedule tables; older
+                # backups legitimately lack them and are migrated
+                # to v4 on restore.
+                required_columns["schedule_plans"] = {
+                    "id", "profile_id", "language", "length_days",
+                    "start_date", "daily_minutes", "is_active"}
+                required_columns["schedule_completions"] = {
+                    "plan_id", "day_number", "completed_at"}
+            if not set(required_columns) <= tables:
                 return False
-            for table, required in _REQUIRED_COLUMNS.items():
+            for table, required in required_columns.items():
                 columns = {r[1] for r in conn.execute(
                     f"PRAGMA table_info({table})")}
                 if not required <= columns:
@@ -160,6 +170,10 @@ def reset_progress(db: Database, profile_id: int,
                    include_custom_texts: bool = False) -> None:
     """Clear a profile's progress; keep profile and settings."""
     with db.conn:
+        # Schedule plans are progress too: completions cascade
+        # from plans, so deleting plans clears both.
+        db.conn.execute(
+            "DELETE FROM schedule_plans WHERE profile_id=?", (profile_id,))
         for table in ("sessions", "key_stats", "finger_stats",
                       "key_daily_stats", "lesson_progress",
                       "daily_stats", "personal_records"):

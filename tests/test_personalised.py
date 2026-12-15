@@ -153,7 +153,7 @@ def test_db_v3_key_daily_stats(db):
         ProfileRepository, StatisticsQueries, record_session,
     )
     from app.engine.session import TypingSession
-    assert db.schema_version == 3
+    assert db.schema_version == 4
     profile = ProfileRepository(db).create("Trend")
     session = TypingSession("sss aaa")
     for ch in "ssa aaa":      # s missed twice

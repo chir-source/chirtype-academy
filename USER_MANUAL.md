@@ -1,11 +1,11 @@
 # Linux Typing Academy — User Manual
 
-Version 0.2.0 · For Linux Mint 22+ (Cinnamon, x86_64)
+Version 0.3.0 · For Linux Mint 22+ (Cinnamon, x86_64)
 
 ## Install
 
 ```bash
-sudo apt install ./linux-typing-academy_0.2.0_amd64.deb
+sudo apt install ./linux-typing-academy_0.3.0_amd64.deb
 typing-academy
 ```
 
@@ -24,6 +24,17 @@ this computer. No account or internet is needed, ever.
 - **Dashboard** — practice time, current/best speed, accuracy, words
   typed, lessons, level, daily streak, weekly chart, recent results,
   today's plan summary and a recommendation from your real history.
+- **30–60 Day Schedule** — choose a 30-day (intensive), 45-day
+  (steady, recommended) or 60-day (gentle) plan, English or Bengali,
+  a start date and a daily minutes target. Each day shows exactly
+  what to do: the day's lesson(s), a drill, and on checkpoint days a
+  timed test, with accuracy/WPM guidance for your stage. Every
+  seventh day is rest/light review, and the final day is a 5-minute
+  exam-style test. Use the Start buttons to jump straight into the
+  lesson, drill or test, and tick **Done** when finished. Missed a
+  day? It stays open as catch-up — the plan never breaks, just
+  continue from the next open day. Restarting or changing length
+  keeps all lesson progress.
 - **Learn to Type** — **My Plan** at the top: today's personalised
   plan (weak-key drill with reasons, next lesson, accuracy work or a
   check-up test), each item one click to start, ticked off as you
@@ -51,7 +62,9 @@ this computer. No account or internet is needed, ever.
   analysis, weak-key heatmap keyboard, improvement percentage,
   CSV and PDF export.
 - **User Profiles** — create, switch, rename, set default, delete.
-- **Settings** — theme, font size, language, keyboard layouts, sound,
+- **Settings** — colour theme (Midnight Dark, Daylight Light, Deep
+  Ocean, Forest, Sunset, Royal Violet — preview swatches, applies
+  immediately, saved per profile), font size, language, keyboard layouts, sound,
   cursor style, headline speed, test defaults, backup/restore/reset.
 - **About** — scoring definitions, privacy and licence.
 

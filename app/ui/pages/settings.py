@@ -7,7 +7,7 @@ from pathlib import Path
 
 from PySide6.QtCore import Signal
 from PySide6.QtWidgets import (
-    QCheckBox, QComboBox, QFileDialog, QFormLayout, QHBoxLayout,
+    QCheckBox, QComboBox, QFileDialog, QFormLayout, QFrame, QGridLayout, QHBoxLayout,
     QInputDialog, QLabel, QMessageBox, QPushButton, QScrollArea,
     QSpinBox, QVBoxLayout, QWidget,
 )
@@ -16,6 +16,7 @@ from app.data.backup import backup_database, is_valid_backup, reset_progress, re
 from app.data.db import Database
 from app.data.repositories import ProfileRepository, SettingsRepository
 from app.reports.export import export_sessions_csv
+from app.ui.theme import THEME_OPTIONS, palette_for
 
 
 class SettingsPage(QWidget):
@@ -52,9 +53,28 @@ class SettingsPage(QWidget):
         form.setSpacing(12)
 
         self._theme = QComboBox()
-        self._theme.addItem("Dark", "dark")
-        self._theme.addItem("Light", "light")
-        form.addRow("Theme", self._theme)
+        for value, label in THEME_OPTIONS:
+            self._theme.addItem(label, value)
+        theme_box = QVBoxLayout()
+        theme_box.setSpacing(6)
+        theme_box.addWidget(self._theme)
+        # Live colour preview: swatches + description update as the
+        # theme is chosen (the whole app re-colours immediately).
+        swatch_row = QHBoxLayout()
+        swatch_row.setSpacing(4)
+        self._swatches = []
+        for _ in range(6):
+            swatch = QFrame()
+            swatch.setFixedSize(34, 18)
+            swatch_row.addWidget(swatch)
+            self._swatches.append(swatch)
+        swatch_row.addStretch(1)
+        theme_box.addLayout(swatch_row)
+        self._theme_description = QLabel("")
+        self._theme_description.setObjectName("muted")
+        self._theme_description.setWordWrap(True)
+        theme_box.addWidget(self._theme_description)
+        form.addRow("Colour theme", theme_box)
 
         self._font_size = QSpinBox()
         self._font_size.setRange(9, 16)
@@ -100,6 +120,12 @@ class SettingsPage(QWidget):
                             (300, "5 minutes")):
             self._test_duration.addItem(label, secs)
         form.addRow("Default test duration", self._test_duration)
+        for combo in (self._theme, self._language, self._layout_en,
+                      self._layout_bn, self._cursor, self._headline,
+                      self._test_duration):
+            combo.setMinimumContentsLength(14)
+            combo.setSizeAdjustPolicy(
+                QComboBox.SizeAdjustPolicy.AdjustToMinimumContentsLengthWithIcon)
         layout.addLayout(form)
 
         data_title = QLabel("Your data")
@@ -112,21 +138,20 @@ class SettingsPage(QWidget):
         note.setObjectName("muted")
         note.setWordWrap(True)
         layout.addWidget(note)
-        buttons = QHBoxLayout()
+        # 2x2 grid: four buttons in one row overflowed narrow windows.
+        buttons = QGridLayout()
         self._backup_btn = QPushButton("Back up data…")
         self._restore_btn = QPushButton("Restore backup…")
         self._export_btn = QPushButton("Export sessions CSV…")
         self._reset_btn = QPushButton("Reset my progress…")
         self._reset_btn.setObjectName("danger")
-        for btn in (self._backup_btn, self._restore_btn,
-                    self._export_btn, self._reset_btn):
-            buttons.addWidget(btn)
-        buttons.addStretch(1)
+        for index, btn in enumerate((self._backup_btn, self._restore_btn,
+                                     self._export_btn, self._reset_btn)):
+            buttons.addWidget(btn, index // 2, index % 2)
         layout.addLayout(buttons)
         layout.addStretch(1)
 
-        self._theme.currentIndexChanged.connect(
-            lambda _i: self._save("theme", self._theme.currentData()))
+        self._theme.currentIndexChanged.connect(self._on_theme_changed)
         self._font_size.valueChanged.connect(
             lambda v: self._save("font_size", int(v)))
         self._language.currentIndexChanged.connect(
@@ -160,6 +185,7 @@ class SettingsPage(QWidget):
         self._loading = True
         try:
             self._theme.setCurrentIndex(max(self._theme.findData(values["theme"]), 0))
+            self._update_theme_preview()
             self._font_size.setValue(int(values["font_size"]))
             self._language.setCurrentIndex(
                 max(self._language.findData(values.get("language", "en")), 0))
@@ -179,6 +205,22 @@ class SettingsPage(QWidget):
                     int(values.get("test_duration", 60))), 0))
         finally:
             self._loading = False
+
+    def _on_theme_changed(self, _index: int) -> None:
+        self._update_theme_preview()
+        self._save("theme", self._theme.currentData())
+
+    def _update_theme_preview(self) -> None:
+        palette = palette_for(str(self._theme.currentData() or "dark"))
+        colours = [palette.bg, palette.surface_alt, palette.accent,
+                   palette.accent2, palette.success, palette.warning]
+        for swatch, colour in zip(self._swatches, colours):
+            swatch.setStyleSheet(
+                f"background: {colour}; border: 1px solid "
+                f"{palette.border}; border-radius: 5px;")
+        self._theme_description.setText(
+            f"{palette.label} — {palette.description}. "
+            "Applies immediately and is saved for this profile.")
 
     def _save(self, key: str, value) -> None:
         if self._loading or self._profile_id is None:

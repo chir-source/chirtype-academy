@@ -23,14 +23,14 @@ def window(db, qapp):
 
 
 def test_window_constructs_with_only_real_pages(window):
-    assert window._sidebar.count() == len(PAGE_NAMES) == 11
-    names = [window._sidebar.item(i).text() for i in range(11)]
+    assert window._sidebar.count() == len(PAGE_NAMES) == 12
+    names = [window._sidebar.item(i).text() for i in range(12)]
     assert names == PAGE_NAMES
     assert window.active_profile.name == "Asha"
 
 
 def test_page_switching(window):
-    for index in range(11):
+    for index in range(12):
         window._sidebar.setCurrentRow(index)
         assert window._stack.currentIndex() == index
 
@@ -38,7 +38,7 @@ def test_page_switching(window):
 def test_theme_switch_persists_and_applies(window, db):
     settings = SettingsRepository(db)
     profile_id = window.active_profile.id
-    window._sidebar.setCurrentRow(9)  # Settings
+    window._sidebar.setCurrentRow(10)  # Settings
     combo = window.settings_page._theme
     combo.setCurrentIndex(combo.findData("light"))
     assert settings.get(profile_id, "theme") == "light"

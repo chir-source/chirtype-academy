@@ -1,5 +1,36 @@
 # Changelog
 
+## 0.3.0 — 2026-12-15
+
+- **Colour-shaded UI with six themes.** Midnight Dark and Daylight
+  Light (unchanged base colours) plus Deep Ocean, Forest, Sunset and
+  Royal Violet. Gradient sidebar and primary buttons, shaded stat
+  cards in different hues, colour-coded schedule phases, multi-hue
+  weekly chart, finger-zone shading on the virtual keyboard, and a
+  live preview (swatches + description) in Settings — applied
+  immediately and saved per profile. Every theme is checked
+  programmatically for WCAG contrast (all text/background pairs
+  ≥ 4.5:1); correct/incorrect feedback keeps its underline/symbol
+  marks, never colour alone. Narrow-window overflow in the schedule
+  setup and Settings data buttons fixed with wrapping grids
+  (regression-tested at the 900×600 minimum size).
+- **30–60 Day Schedule.** New page: choose a 30, 45 or 60-day plan,
+  English or Bengali course, start date and daily minutes target.
+  Day-by-day tasks generated deterministically from the curriculum
+  (every lesson covered; home row → rows/words → sentences →
+  numbers/punctuation/speed → mastery), rest/review every seventh
+  day, checkpoint tests, a final 5-minute exam-style test, and
+  stage-appropriate accuracy/WPM guidance. Today/next-up hero card
+  with progress bar, streak and catch-up for missed days (the plan
+  never breaks), week-by-week colour-coded day list, tick days
+  complete, one-click start into Learn/Accuracy/Tests, and a
+  schedule summary on the Dashboard. Restarting/changing length
+  keeps lesson progress. Schema v4 (schedule plans/completions),
+  migrated automatically with a pre-migration backup; old backups
+  still restore and migrate.
+- Suite 111 → 135 tests (schedule engine/storage/migration, theme
+  contrast/persistence, narrow-width layout).
+
 ## 0.2.0 — 2026-12-15
 
 - Fixed the result-panel display overlapping/clipping on the Learn

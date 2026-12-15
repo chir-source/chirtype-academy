@@ -68,7 +68,7 @@ class FallingWidget(QWidget):
             y = int(word.y * (self.height() - 60)) + 30
             is_target = word is target
             done, rest = word.text[:word.typed], word.text[word.typed:]
-            painter.setPen(QColor("#2ea043" if p.name == "dark" else "#1a7f37"))
+            painter.setPen(QColor(p.success))
             painter.drawText(x, y, done)
             done_w = painter.fontMetrics().horizontalAdvance(done)
             painter.setPen(QColor(p.accent if is_target else p.text))

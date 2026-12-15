@@ -1,10 +1,10 @@
 # Linux Typing Academy — Development Status
 
-Last updated: 2026-12-15 (v0.2.0 — personalised plan + finger guide)
+Last updated: 2026-12-15 (v0.3.0 — colour themes + 30–60 day schedule)
 
 ## Current state
 
-**Complete application, version 0.2.0.** Built phase by phase
+**Complete application, version 0.3.0.** Built phase by phase
 (1–10) in one continuous development run after the user approved the
 architecture and asked for only the final outcome.
 
@@ -47,6 +47,32 @@ Delivered:
   `typing-academy` launcher, README/USER_MANUAL/CHANGELOG/LICENSE.
   AppImage deferred: the .deb covers Mint (the target); an AppImage
   would add ~80 MB of duplicated Qt for no target-platform benefit.
+
+## Colour themes + 30–60 day schedule (2026-12-15, v0.3.0)
+
+Plan (decided autonomously per standing instruction): extend the
+palette system rather than restyle pages individually — six named
+themes drive one generated stylesheet (gradients, tinted stat
+cards, phase colours, progress bars) plus palette-aware painting
+(keyboard finger-zone wash, multi-hue chart, success colour).
+Schedule as a pure deterministic engine (`app/engine/schedule.py`)
+over the existing curriculum + schema v4 storing only plan
+parameters/completions, so restarts/restores regenerate identical
+days and old backups migrate losslessly.
+
+Delivered: themes Midnight/Daylight (base colours unchanged),
+Deep Ocean, Forest, Sunset, Royal Violet; Settings live preview;
+WCAG contrast ≥4.5:1 verified programmatically for every
+text/background pair incl. tints/phases. Schedule page with
+30/45/60-day English/Bengali plans, start date, daily minutes,
+today/next-up hero, progress/streak/catch-up, week-grouped
+colour-coded days, per-day completion, one-click lesson/drill/test
+starts, Dashboard summary. Narrow-width (900×600) overflow found
+by new regression test in schedule setup + Settings buttons and
+fixed with wrapping grids. Suite 111 → 135 passed. Screenshots
+added: dashboard-ocean, schedule-ocean, schedule-sunset,
+settings-sunset, learn-violet. Not yet tested on the user's Mint
+PC or with a real Bengali IME (same honest limit as before).
 
 ## Verification (actually run, 2026-12-15, VM Ubuntu 24.04)
 

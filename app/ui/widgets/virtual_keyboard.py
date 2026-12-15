@@ -151,6 +151,15 @@ class VirtualKeyboard(QWidget):
         painter.setPen(QColor(p.border))
         painter.setBrush(bg)
         painter.drawRoundedRect(int(x), int(y), int(w), int(h), 6, 6)
+        if not (is_next or is_wrong):
+            # Finger-zone shade: a soft wash of the finger colour
+            # over the themed key, so zones read at a glance in
+            # every colour theme (strip + label remain as well).
+            wash = QColor(FINGER_COLOURS[key.finger])
+            wash.setAlpha(46 if p.is_dark else 34)
+            painter.setPen(Qt.PenStyle.NoPen)
+            painter.setBrush(wash)
+            painter.drawRoundedRect(int(x), int(y), int(w), int(h), 6, 6)
         # Weak-key heatmap: red wash, stronger with error rate.
         rate = self._heatmap.get(key.label)
         if rate and not (is_next or is_wrong):

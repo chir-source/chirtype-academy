@@ -138,7 +138,7 @@ def test_migration_v1_to_v2(tmp_path):
         "total_units,correct_units) VALUES (1,'test','en','2026-01-01',10,8)")
     conn.commit(); conn.close()
     db = Database(path)
-    assert db.schema_version == 3
+    assert db.schema_version == 4
     row = db.conn.execute(
         "SELECT correct_keystrokes FROM sessions").fetchone()
     assert row[0] == 8                     # backfilled from correct_units

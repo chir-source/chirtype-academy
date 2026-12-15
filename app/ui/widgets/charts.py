@@ -53,9 +53,9 @@ class WeeklyBarChart(QWidget):
             centre_x = side_pad + slot_w * i + slot_w / 2
             bar_h = (value / max_value) * chart_h if value > 0 else 0
             is_today = i == len(self._values) - 1
-            colour = QColor(p.accent if is_today else p.muted)
+            colour = QColor(p.phase_accent(i))
             if not is_today:
-                colour.setAlpha(150)
+                colour.setAlpha(170)
             if bar_h > 0:
                 painter.setPen(Qt.PenStyle.NoPen)
                 painter.setBrush(colour)

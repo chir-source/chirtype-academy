@@ -10,7 +10,8 @@ _TEXT = f"""
 <h2>{APP_NAME} {__version__}</h2>
 <p>A professional typing tutor for Linux Mint — structured lessons,
 real-time practice, speed tests, adaptive accuracy training and
-statistics for English and Bengali typing.</p>
+statistics for English and Bengali typing. Includes a day-by-day
+30–60 day schedule and six colour themes (Settings).</p>
 
 <h3>How speed and accuracy are calculated</h3>
 <ul>
@@ -34,7 +35,9 @@ you type is not stored — only aggregate statistics.</p>
 
 <h3>Licence</h3>
 <p>Copyright © 2026 Sathi Patra. Released under the MIT Licence.
-Built with Python and PySide6 (Qt).</p>
+Built with Python and PySide6/Qt, which are used under the
+LGPL-3.0 licence; the bundled Qt libraries can be replaced with
+your own build. All lessons and text in this app are original.</p>
 """
 
 

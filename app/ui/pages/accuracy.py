@@ -133,6 +133,16 @@ class AccuracyPage(QWidget):
             reduce_motion=bool(self.ctx.setting("reduce_motion")),
             parent=self).exec()
 
+    def start_drill_mode(self, mode: str, language: str) -> None:
+        """One-click start from the schedule/My Plan."""
+        lang_idx = self._language.findData(language)
+        if lang_idx >= 0:
+            self._language.setCurrentIndex(lang_idx)
+        mode_idx = self._mode.findData(mode)
+        if mode_idx >= 0:
+            self._mode.setCurrentIndex(mode_idx)
+        self.start_drill()
+
     def start_drill(self) -> None:
         language = self._language.currentData()
         mode = self._mode.currentData()

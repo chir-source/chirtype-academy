@@ -13,7 +13,7 @@ with charts and reports, typing games, custom practice, and both
   database on your machine; typed text is not stored.
 - **Original software and curriculum**, MIT licensed.
 
-![My Plan](docs/screenshots/my-plan-dark.png)
+![30–60 Day Schedule in Deep Ocean theme](docs/screenshots/schedule-ocean.png)
 
 ## Download & install
 
@@ -25,22 +25,22 @@ folder (`~/.local/share/linux-typing-academy/`).
 ### Debian / Ubuntu / Linux Mint — `.deb` (recommended)
 
 ```bash
-sudo apt install ./linux-typing-academy_0.2.0_amd64.deb
+sudo apt install ./linux-typing-academy_0.3.0_amd64.deb
 typing-academy
 ```
 
 ### Fedora / Arch / openSUSE / any distro — AppImage
 
 ```bash
-chmod +x Linux-Typing-Academy-0.2.0-x86_64.AppImage
-./Linux-Typing-Academy-0.2.0-x86_64.AppImage
+chmod +x Linux-Typing-Academy-0.3.0-x86_64.AppImage
+./Linux-Typing-Academy-0.3.0-x86_64.AppImage
 ```
 
 ### Any distro, no installation — portable tarball
 
 ```bash
-tar -xzf linux-typing-academy-0.2.0-linux-x86_64.tar.gz
-cd linux-typing-academy-0.2.0
+tar -xzf linux-typing-academy-0.3.0-linux-x86_64.tar.gz
+cd linux-typing-academy-0.3.0
 ./typing-academy
 ```
 
@@ -49,7 +49,7 @@ Every format bundles a trimmed PySide6 (Mint 22 ships no
 use your system's `python3` (3.11 or newer — Fedora 38+, Arch,
 openSUSE Leap 15.6+/Tumbleweed, Debian 12+, Ubuntu 23.04+, Mint 22+)
 plus common desktop libraries (libGL/libEGL, fontconfig, libxcb).
-Verify downloads against `SHA256SUMS-0.2.0.txt` on the release page.
+Verify downloads against `SHA256SUMS-0.3.0.txt` on the release page.
 See [USER_MANUAL.md](USER_MANUAL.md).
 
 ## Run from source
@@ -62,7 +62,12 @@ python3 -m venv .venv
 
 ## Features
 
-**My Plan** — a personalised daily plan built from your own weak
+**30–60 Day Schedule** — a day-by-day plan (30, 45 or 60 days,
+English or Bengali) from home row to a final exam-style test, with
+rest days, checkpoint tests, catch-up for missed days and one-click
+starts · **six colour themes** (Midnight, Daylight, Deep Ocean,
+Forest, Sunset, Royal Violet) with gradient shading and live preview
+in Settings · **My Plan** — a personalised daily plan built from your own weak
 keys/fingers, lesson progress and accuracy, each item with its reason
 and one-click start · **animated finger guide** (which finger presses
 which key, click-to-inspect, play/step animation) · Dashboard ·
@@ -72,7 +77,7 @@ Typing Tests (15 s–10 min, 7 categories, personal records) ·
 Accuracy Training with adaptive weak-key drills + weak-key heatmap ·
 6 Typing Games · Custom Practice (paste/TXT import/favourites) ·
 Statistics with charts, heatmap + CSV/PDF export · multiple local
-profiles · dark/light themes · backup/restore/reset.
+profiles · backup/restore/reset.
 
 Scoring: net WPM headline, 5 characters = 1 word, accuracy immune to
 backspace correction, Bengali conjuncts count as one character.
@@ -95,3 +100,5 @@ packaging/build-deb.sh
 ## Licence
 
 MIT — Copyright © 2026 Sathi Patra. See [LICENSE](LICENSE).
+Bundled PySide6/Qt libraries are used under LGPL-3.0 and can be
+replaced with your own build; all curriculum content is original.

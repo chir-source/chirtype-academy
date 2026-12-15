@@ -280,6 +280,23 @@ class LearnPage(QWidget):
             self._start.setText("Start exercise 1")
         self._show_lesson(lesson)
 
+    def start_lesson_by_id(self, lesson_id: str, language: str) -> bool:
+        """One-click start from the schedule: switch course, select
+        the lesson and begin its first exercise."""
+        idx = self._language.findData(language)
+        if idx >= 0 and idx != self._language.currentIndex():
+            self._language.setCurrentIndex(idx)  # triggers refresh
+        else:
+            self.refresh(preserve=False)
+        for row in range(self._list.count()):
+            if self._list.item(row).data(
+                    Qt.ItemDataRole.UserRole) == lesson_id:
+                self._list.setCurrentRow(row)
+                self._exercise_index = 0
+                self._start_exercise()
+                return True
+        return False
+
     # -- plan items ------------------------------------------------------
     def _start_plan_item(self, item: PlanItem) -> None:
         language = self._language.currentData()

@@ -23,6 +23,7 @@ from app.ui.pages.dashboard import DashboardPage
 from app.ui.pages.games import GamesPage
 from app.ui.pages.learn import LearnPage
 from app.ui.pages.practice import PracticePage
+from app.ui.pages.schedule import SchedulePage
 from app.ui.pages.profiles import ProfilesPage
 from app.ui.pages.settings import SettingsPage
 from app.ui.pages.statistics import StatisticsPage
@@ -33,10 +34,13 @@ from app.ui.theme import palette_for, stylesheet
 log = logging.getLogger(__name__)
 
 PAGE_NAMES = [
-    "Dashboard", "Learn to Type", "Typing Practice", "Typing Tests",
-    "Accuracy Training", "Typing Games", "Custom Practice", "Statistics",
-    "User Profiles", "Settings", "About",
+    "Dashboard", "30–60 Day Schedule", "Learn to Type", "Typing Practice",
+    "Typing Tests", "Accuracy Training", "Typing Games", "Custom Practice",
+    "Statistics", "User Profiles", "Settings", "About",
 ]
+# Sidebar indices used by cross-page navigation.
+PAGE_DASHBOARD, PAGE_SCHEDULE, PAGE_LEARN = 0, 1, 2
+PAGE_TESTS, PAGE_ACCURACY = 4, 5
 
 
 class MainWindow(QMainWindow):
@@ -69,6 +73,7 @@ class MainWindow(QMainWindow):
         root.setSpacing(0)
 
         sidebar_box = QWidget()
+        sidebar_box.setObjectName("sidebarBox")
         sidebar_box.setFixedWidth(222)
         sidebar_layout = QVBoxLayout(sidebar_box)
         sidebar_layout.setContentsMargins(0, 0, 0, 0)
@@ -91,7 +96,14 @@ class MainWindow(QMainWindow):
 
         self.dashboard = DashboardPage(
             self.stats, ctx=ctx,
-            on_open_plan=lambda: self._sidebar.setCurrentRow(1))
+            on_open_plan=lambda: self._sidebar.setCurrentRow(PAGE_LEARN),
+            on_open_schedule=lambda: self._sidebar.setCurrentRow(
+                PAGE_SCHEDULE))
+        self.schedule_page = SchedulePage(
+            ctx,
+            on_start_lesson=self._schedule_start_lesson,
+            on_start_drill=self._schedule_start_drill,
+            on_start_test=self._schedule_start_test)
         self.learn_page = LearnPage(ctx)
         self.practice_page = PracticePage(ctx)
         self.tests_page = TestsPage(ctx)
@@ -103,7 +115,8 @@ class MainWindow(QMainWindow):
         self.settings_page = SettingsPage(self.settings, db)
         self.about_page = AboutPage()
         self._pages = [
-            self.dashboard, self.learn_page, self.practice_page,
+            self.dashboard, self.schedule_page, self.learn_page,
+            self.practice_page,
             self.tests_page, self.accuracy_page, self.games_page,
             self.custom_page, self.statistics_page, self.profiles_page,
             self.settings_page, self.about_page,
@@ -159,6 +172,7 @@ class MainWindow(QMainWindow):
         self.profiles_page.set_active(profile.id)
         self.settings_page.set_profile(profile.id, profile.name)
         self.apply_settings()
+        self.schedule_page.refresh()
         self.learn_page.refresh()
         self.tests_page.refresh()
         self.accuracy_page.refresh()
@@ -180,6 +194,19 @@ class MainWindow(QMainWindow):
             self._activate_profile(profile)
             self._sidebar.setCurrentRow(0)
 
+    # -- schedule one-click starts -------------------------------------
+    def _schedule_start_lesson(self, lesson_id: str, language: str) -> None:
+        self._sidebar.setCurrentRow(PAGE_LEARN)
+        self.learn_page.start_lesson_by_id(lesson_id, language)
+
+    def _schedule_start_drill(self, mode: str, language: str) -> None:
+        self._sidebar.setCurrentRow(PAGE_ACCURACY)
+        self.accuracy_page.start_drill_mode(mode, language)
+
+    def _schedule_start_test(self, seconds: int, language: str) -> None:
+        self._sidebar.setCurrentRow(PAGE_TESTS)
+        self.tests_page.start_test_preset(seconds, language)
+
     def apply_settings(self) -> None:
         values = self.settings.get_all(self._profile.id)
         self._palette = palette_for(str(values.get("theme", "dark")))
@@ -189,6 +216,7 @@ class MainWindow(QMainWindow):
         if app is not None:
             app.setStyleSheet(stylesheet(self._palette, font_size))
         self.dashboard.set_palette(self._palette)
+        self.schedule_page.refresh()
         for page in (self.learn_page, self.practice_page, self.tests_page,
                      self.accuracy_page, self.custom_page):
             page.runner.set_palette(self._palette)

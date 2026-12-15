@@ -27,18 +27,19 @@ def format_duration(seconds: float) -> str:
 
 
 def _card(parent_layout, row, col, label) -> StatCard:
-    card = StatCard(label)
+    card = StatCard(label, tint=row * 4 + col)
     parent_layout.addWidget(card, row, col)
     return card
 
 
 class DashboardPage(QWidget):
     def __init__(self, stats: StatsRepository, ctx=None,
-                 on_open_plan=None, parent=None):
+                 on_open_plan=None, on_open_schedule=None, parent=None):
         super().__init__(parent)
         self._stats = stats
         self._ctx = ctx
         self._on_open_plan = on_open_plan
+        self._on_open_schedule = on_open_schedule
         self._profile_id: int | None = None
         self._profile_name = ""
         self._palette: Palette | None = None
@@ -113,6 +114,30 @@ class DashboardPage(QWidget):
         else:
             self._open_plan_btn.setVisible(False)
 
+        # 30-60 day schedule summary
+        schedule_card = QFrame()
+        schedule_card.setObjectName("phaseCard")
+        schedule_card.setProperty("phase", "1")
+        schedule_layout = QVBoxLayout(schedule_card)
+        schedule_layout.setContentsMargins(18, 14, 18, 14)
+        schedule_title_row = QHBoxLayout()
+        schedule_title = QLabel("30–60 Day Schedule")
+        schedule_title.setObjectName("sectionTitle")
+        schedule_title_row.addWidget(schedule_title)
+        schedule_title_row.addStretch(1)
+        self._open_schedule_btn = QPushButton("Open schedule")
+        self._open_schedule_btn.setObjectName("secondary")
+        schedule_title_row.addWidget(self._open_schedule_btn)
+        schedule_layout.addLayout(schedule_title_row)
+        self._schedule_summary = QLabel("")
+        self._schedule_summary.setWordWrap(True)
+        schedule_layout.addWidget(self._schedule_summary)
+        layout.addWidget(schedule_card)
+        if on_open_schedule is not None:
+            self._open_schedule_btn.clicked.connect(on_open_schedule)
+        else:
+            self._open_schedule_btn.setVisible(False)
+
         # Recommendation
         rec_card = QFrame()
         rec_card.setObjectName("card")
@@ -135,6 +160,45 @@ class DashboardPage(QWidget):
         layout.addWidget(recent_title)
         layout.addWidget(self._recent)
         layout.addStretch(1)
+
+    def _refresh_schedule_summary(self) -> None:
+        if self._ctx is None or self._profile_id is None:
+            self._schedule_summary.setText(
+                "Choose a 30, 45 or 60-day plan and follow it day by day.")
+            return
+        from datetime import date as _date
+
+        from app.data.schedule_repository import ScheduleRepository
+        from app.engine.schedule import schedule_progress
+        plan = ScheduleRepository(self._ctx.db).active_plan(
+            self._profile_id)
+        if plan is None:
+            self._schedule_summary.setText(
+                "No schedule yet — start a 30, 45 or 60-day plan and "
+                "know exactly what to practise each day.")
+            return
+        repo = ScheduleRepository(self._ctx.db)
+        days = plan.days()
+        progress = schedule_progress(
+            days, repo.completions(plan.id), _date.today())
+        lang = "Bengali" if plan.language == "bn" else "English"
+        lines = [f"{plan.length_days}-day {lang} plan · "
+                 f"{progress.completed_days}/{progress.total_days} days "
+                 f"done ({progress.percent}%) · "
+                 f"streak {progress.streak} day(s)"]
+        if progress.finished:
+            lines.append("★ Schedule complete — start a new plan any time.")
+        elif progress.next_up is not None:
+            nxt = progress.next_up
+            when = ("Today" if nxt.day_date == _date.today()
+                    else nxt.day_date.strftime("%d %b"))
+            lines.append(f"{when}: Day {nxt.day_number} — {nxt.title} "
+                         f"(about {nxt.minutes} min)")
+        if progress.overdue:
+            lines.append(
+                f"{len(progress.overdue)} earlier day(s) still open — "
+                "no problem, just continue from the next one.")
+        self._schedule_summary.setText("\n".join(lines))
 
     # ------------------------------------------------------------------
     def set_profile(self, profile_id: int, profile_name: str) -> None:
@@ -215,6 +279,7 @@ class DashboardPage(QWidget):
                 f"about {plan.total_minutes} minutes total.")
             self._plan_summary.setText("\n".join(lines))
 
+        self._refresh_schedule_summary()
         self._recent.clear()
         if not s.recent_sessions:
             item = QListWidgetItem(

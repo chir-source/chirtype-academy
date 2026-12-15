@@ -141,7 +141,7 @@ def _validated_setting(key: str, value):
     A corrupt or hand-edited settings row must fall back to the
     default, never crash the UI (e.g. font_size = "huge")."""
     enums = {
-        "theme": {"dark", "light"},
+        "theme": {"dark", "light", "ocean", "forest", "sunset", "violet"},
         "cursor_style": {"block", "underline", "bar"},
         "headline_wpm": {"net", "gross"},
         "language": {"en", "bn"},
