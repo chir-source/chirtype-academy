@@ -116,3 +116,22 @@ Post-fix spot-checks (VM, offscreen): startup 0.54 s, max RSS 100 MB,
 20k-char practice repaint ~1 ms after first layout, dashboard query
 over 10,002 sessions 6 ms. VirusTotal was not run (user approval
 required per build). Mint hardware + real IME limits unchanged.
+
+## Multi-format release (2026-12-15, v0.1.1)
+
+At the user's request ("upload release of different version so any
+linux user can use it"), v0.1.1 (the audited build — v0.1.0 is NOT
+released) is packaged in three formats for the GitHub release:
+`.deb` (Debian/Ubuntu/Mint, 24 MB), AppImage (universal, 30 MB,
+packaging/build-appimage.sh) and portable tar.gz (32 MB,
+packaging/build-portable.sh), plus source zip and SHA256SUMS.
+AppImage/portable bundle the trimmed PySide6 but use host
+python3 >= 3.11 (bundled Qt needs glibc >= 2.28) and common desktop
+libs. Verified in VM: AppImage extracted AppRun, AppImage direct
+(--appimage-extract-and-run) and extracted portable tarball each
+started offscreen with a throwaway data dir and created their DB;
+tarball listing clean (121 files, no DBs/caches/personal data).
+GitHub release v0.1.1 created as DRAFT; asset upload from the
+assistant side fails (uploads.github.com), so the user attaches the
+files in the browser and publishes. Mint hardware + real IME limits
+unchanged.

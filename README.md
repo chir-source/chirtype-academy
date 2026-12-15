@@ -15,15 +15,42 @@ with charts and reports, typing games, custom practice, and both
 
 ![Dashboard](docs/screenshots/dashboard-dark.png)
 
-## Install (Linux Mint 22+)
+## Download & install
+
+Get the file for your distribution from the
+[GitHub releases](https://github.com/chir-source/linux-typing-academy/releases)
+page. All formats are x86_64, fully offline, and share the same data
+folder (`~/.local/share/linux-typing-academy/`).
+
+### Debian / Ubuntu / Linux Mint — `.deb` (recommended)
 
 ```bash
 sudo apt install ./linux-typing-academy_0.1.1_amd64.deb
 typing-academy
 ```
 
-The `.deb` bundles a trimmed PySide6 (Mint 22 ships no
-`python3-pyside6` apt package). See [USER_MANUAL.md](USER_MANUAL.md).
+### Fedora / Arch / openSUSE / any distro — AppImage
+
+```bash
+chmod +x Linux-Typing-Academy-0.1.1-x86_64.AppImage
+./Linux-Typing-Academy-0.1.1-x86_64.AppImage
+```
+
+### Any distro, no installation — portable tarball
+
+```bash
+tar -xzf linux-typing-academy-0.1.1-linux-x86_64.tar.gz
+cd linux-typing-academy-0.1.1
+./typing-academy
+```
+
+Every format bundles a trimmed PySide6 (Mint 22 ships no
+`python3-pyside6` apt package). The AppImage and portable editions
+use your system's `python3` (3.11 or newer — Fedora 38+, Arch,
+openSUSE Leap 15.6+/Tumbleweed, Debian 12+, Ubuntu 23.04+, Mint 22+)
+plus common desktop libraries (libGL/libEGL, fontconfig, libxcb).
+Verify downloads against `SHA256SUMS-0.1.1.txt` on the release page.
+See [USER_MANUAL.md](USER_MANUAL.md).
 
 ## Run from source
 
