@@ -1,14 +1,19 @@
-"""Application constants, XDG paths and setting defaults.
+"""Application constants, per-platform paths and setting defaults.
 
-Paths follow the XDG base-directory spec on Linux. Tests (and anyone
-who wants a portable data folder) can override the data directory with
-the ``TYPING_ACADEMY_DATA_DIR`` environment variable; the state/log
-directory follows it in that case so nothing leaks into the real home.
+Linux: XDG base directories (``~/.local/share/linux-typing-academy``
+and ``~/.local/state/linux-typing-academy``) — unchanged since 0.1.0.
+Windows: ``%LOCALAPPDATA%\\TypingAcademy`` with logs/lock in its
+``state`` subfolder (per-user, no admin rights, survives upgrades
+and uninstall). macOS: ``~/Library/Application Support/TypingAcademy``.
+Tests (and anyone who wants a portable data folder) can override the
+data directory with ``TYPING_ACADEMY_DATA_DIR`` on every platform;
+the state/log directory follows it so nothing leaks into the real home.
 """
 
 from __future__ import annotations
 
 import os
+import sys
 from dataclasses import dataclass
 from pathlib import Path
 
@@ -54,6 +59,9 @@ class AppPaths:
     def ensure(self) -> None:
         self.data_dir.mkdir(parents=True, exist_ok=True)
         self.state_dir.mkdir(parents=True, exist_ok=True)
+        if os.name == "nt":
+            return  # Windows ACLs on %LOCALAPPDATA% already per-user;
+            # chmod there only toggles the read-only bit.
         for directory in (self.data_dir, self.state_dir):
             try:
                 directory.chmod(0o700)   # private: profiles + logs
@@ -61,20 +69,39 @@ class AppPaths:
                 pass
 
 
-def _xdg_dir(env_var: str, fallback: Path) -> Path:
-    value = os.environ.get(env_var, "").strip()
+def _xdg_dir(env_var: str, environ, fallback: Path) -> Path:
+    value = environ.get(env_var, "").strip()
     if value:
         return Path(value).expanduser() / APP_ID
     return fallback / APP_ID
 
 
-def get_paths() -> AppPaths:
-    override = os.environ.get(ENV_DATA_DIR, "").strip()
+WINDOWS_APP_DIR = "TypingAcademy"
+
+
+def get_paths(platform: str | None = None, environ=None,
+              home: Path | None = None) -> AppPaths:
+    """Resolve data/state folders. Parameters are injectable so the
+    Windows/macOS layouts are unit-tested on Linux CI too."""
+    platform = sys.platform if platform is None else platform
+    environ = os.environ if environ is None else environ
+    override = environ.get(ENV_DATA_DIR, "").strip()
     if override:
         base = Path(override).expanduser()
         return AppPaths(data_dir=base, state_dir=base / "state")
-    home = Path.home()
+    home = Path.home() if home is None else Path(home)
+    if platform == "win32":
+        local = environ.get("LOCALAPPDATA", "").strip()
+        base = Path(local).expanduser() if local \
+            else home / "AppData" / "Local"
+        data = base / WINDOWS_APP_DIR
+        return AppPaths(data_dir=data, state_dir=data / "state")
+    if platform == "darwin":
+        data = home / "Library" / "Application Support" / WINDOWS_APP_DIR
+        return AppPaths(data_dir=data, state_dir=data / "state")
     return AppPaths(
-        data_dir=_xdg_dir("XDG_DATA_HOME", home / ".local" / "share"),
-        state_dir=_xdg_dir("XDG_STATE_HOME", home / ".local" / "state"),
+        data_dir=_xdg_dir("XDG_DATA_HOME", environ,
+                          home / ".local" / "share"),
+        state_dir=_xdg_dir("XDG_STATE_HOME", environ,
+                           home / ".local" / "state"),
     )

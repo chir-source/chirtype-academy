@@ -20,6 +20,7 @@ from app.games.logic import FallingGame
 from app.ui.context import PageContext
 from app.ui.theme import DARK, Palette
 from app.ui.widgets.session_runner import SessionRunner
+from app.ui.fonts import app_font
 
 GAMES = [
     ("falling", "Word Falling — type words before they land"),
@@ -58,9 +59,7 @@ class FallingWidget(QWidget):
                              "Press Start, then type the lowest word.")
             painter.end()
             return
-        font = QFont("Noto Sans")
-        font.setPointSize(16)
-        font.setBold(True)
+        font = app_font(16, bold=True)
         painter.setFont(font)
         target = self.game.target()
         for word in self.game.active:

@@ -1,3 +1,15 @@
+linux-typing-academy (0.4.0) stable; urgency=medium
+
+  * Now on Windows too: same app as a per-user installer and
+    portable zip (built/tested on a GitHub Actions Windows runner).
+    Linux name, package and data paths unchanged.
+  * Platform paths (Windows %LOCALAPPDATA%, macOS, Linux XDG),
+    Windows font fallbacks (Segoe UI/Nirmala UI), winsound key
+    sounds, backup URI fix for Windows paths, --smoke-test flag.
+  * No schema change (v4); existing data kept.
+
+ -- Sathi Patra  Tue, 15 Dec 2026 18:30:00 +0530
+
 linux-typing-academy (0.3.0) stable; urgency=medium
 
   * Six colour themes (Midnight, Daylight, Deep Ocean, Forest,

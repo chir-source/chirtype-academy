@@ -16,6 +16,7 @@ from PySide6.QtWidgets import QWidget
 from app.engine.graphemes import segment
 from app.engine.session import TypingSession, UnitState
 from app.ui.theme import DARK, Palette
+from app.ui.fonts import app_font
 
 
 class TypingView(QWidget):
@@ -45,9 +46,7 @@ class TypingView(QWidget):
     _LINE_SPACING = 1.35
 
     def _font(self) -> QFont:
-        font = QFont("Noto Sans")
-        font.setPointSize(self._font_size)
-        return font
+        return app_font(self._font_size)
 
     def _line_height(self, metrics: QFontMetrics) -> int:
         return max(int(metrics.height() * self._LINE_SPACING), 1)

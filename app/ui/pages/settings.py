@@ -256,7 +256,7 @@ class SettingsPage(QWidget):
         if not is_valid_backup(path):
             QMessageBox.warning(
                 self, "Invalid backup",
-                "That file is not a valid Linux Typing Academy backup. "
+                "That file is not a valid Typing Academy backup. "
                 "Nothing has been changed.")
             return
         answer = QMessageBox.question(

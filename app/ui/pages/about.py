@@ -8,7 +8,7 @@ from app import APP_NAME, __version__
 
 _TEXT = f"""
 <h2>{APP_NAME} {__version__}</h2>
-<p>A professional typing tutor for Linux Mint — structured lessons,
+<p>A professional typing tutor for Linux and Windows — structured lessons,
 real-time practice, speed tests, adaptive accuracy training and
 statistics for English and Bengali typing. Includes a day-by-day
 30–60 day schedule and six colour themes (Settings).</p>

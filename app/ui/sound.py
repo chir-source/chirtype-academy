@@ -1,14 +1,17 @@
 """Key sounds without extra Qt modules.
 
 Bundled WAV tones are played with QSoundEffect when QtMultimedia is
-available, otherwise via paplay/aplay (present on Linux Mint), and
-silently skipped if neither exists. Sound is off by default.
+available, otherwise via paplay/aplay on Linux or winsound on
+Windows, and silently skipped if none exists. Sound is off by default.
+The Windows build deliberately excludes QtMultimedia (smaller, fewer
+codecs) and uses winsound.
 """
 
 from __future__ import annotations
 
 import logging
 import shutil
+import sys
 import subprocess
 from pathlib import Path
 
@@ -44,6 +47,15 @@ class SoundPlayer:
             effect.play()
             return
         path = SOUNDS_DIR / f"{name}.wav"
+        if sys.platform == "win32" and path.exists():
+            try:
+                import winsound
+                winsound.PlaySound(
+                    str(path),
+                    winsound.SND_FILENAME | winsound.SND_ASYNC)
+            except Exception:
+                log.debug("Sound playback failed", exc_info=True)
+            return
         if self._player_cmd and path.exists():
             # Never flood the system with a process per keystroke:
             # skip while a previous tone is still playing.

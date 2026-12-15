@@ -10,6 +10,7 @@ from app.engine.layouts import (
     FINGER_COLOURS, FINGER_NAMES, LAYOUTS, Key, key_for_char,
 )
 from app.ui.theme import DARK, Palette
+from app.ui.fonts import app_font
 
 
 class VirtualKeyboard(QWidget):
@@ -100,8 +101,7 @@ class VirtualKeyboard(QWidget):
         margin, gap = 8, 5
         row_count = len(rows) + 1  # + spacebar row
         key_h = (self.height() - 2 * margin - gap * (row_count - 1)) / row_count
-        font = QFont("Noto Sans")
-        font.setPointSize(11)
+        font = app_font(11)
         small = QFont(font)
         small.setPointSize(8)
 

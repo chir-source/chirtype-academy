@@ -1,0 +1,6 @@
+# Windows build-only dependency (not shipped as a Python package;
+# PyInstaller's bootloader is bundled in the .exe under its
+# GPL-with-exception licence, which permits distributing the app).
+# Pinned 2026-12-15: latest release; >6.10.0, so the bootstrap
+# sys.path issue CVE-2025-59042 (affected <6.0.0) does not apply.
+PyInstaller==6.22.3

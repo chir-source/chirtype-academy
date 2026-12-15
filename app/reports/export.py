@@ -6,6 +6,7 @@ import csv
 import html
 from pathlib import Path
 
+from app import APP_NAME
 from app.data.db import Database
 from app.data.repositories import StatisticsQueries
 
@@ -76,7 +77,7 @@ def export_pdf_report(db: Database, profile_id: int, profile_name: str,
         f"<td>{r['accuracy']:.1f}%</td></tr>" for r in history)
     total_min = sum(d["practice_min"] for d in series)
     document_html = f"""
-    <h1>Linux Typing Academy — Progress Report</h1>
+    <h1>{APP_NAME} — Progress Report</h1>
     <p>Profile: <b>{html.escape(str(profile_name))}</b> · Practice in the last 30 days:
     <b>{total_min:.0f} minutes</b></p>
     <h2>Personal records</h2>
@@ -94,7 +95,7 @@ def export_pdf_report(db: Database, profile_id: int, profile_name: str,
     """
     writer = QPdfWriter(str(path))
     writer.setPageSize(QPageSize(QPageSize.PageSizeId.A4))
-    writer.setTitle("Linux Typing Academy — Progress Report")
+    writer.setTitle(f"{APP_NAME} — Progress Report")
     document = QTextDocument()
     document.setHtml(document_html)
     document.print_(writer)

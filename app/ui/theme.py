@@ -185,7 +185,8 @@ def stylesheet(p: Palette, font_size: int = 11) -> str:
     return f"""
     QWidget {{
         background: {p.bg}; color: {p.text};
-        font-family: "Noto Sans", "DejaVu Sans", sans-serif;
+        font-family: "Noto Sans", "Segoe UI", "Nirmala UI",
+                    "Noto Sans Bengali", "DejaVu Sans", sans-serif;
         font-size: {font_size}pt;
     }}
     QLabel {{ background: transparent; }}

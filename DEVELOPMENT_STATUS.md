@@ -1,10 +1,10 @@
 # Linux Typing Academy — Development Status
 
-Last updated: 2026-12-15 (v0.3.0 — colour themes + 30–60 day schedule)
+Last updated: 2026-12-15 (v0.4.0 — Windows release)
 
 ## Current state
 
-**Complete application, version 0.3.0.** Built phase by phase
+**Complete application, version 0.4.0 (Linux + Windows).** Built phase by phase
 (1–10) in one continuous development run after the user approved the
 architecture and asked for only the final outcome.
 
@@ -255,3 +255,27 @@ Fixes/features:
   guide-control overflow found and fixed).
 - All formats rebuilt as 0.2.0. Not yet re-tested on the user's Mint
   PC; real IBus/OpenBangla IME behaviour still untested.
+
+
+## Windows release (2026-12-15, v0.4.0)
+
+Decisions: version 0.4.0 ("now on Windows" is a feature release, not
+a patch) with Linux formats rebuilt at the same version so one
+release/SHA256SUMS covers everything; display name "Typing Academy"
+on Windows (installer, shortcuts, About, window title) while Linux
+keeps "Linux Typing Academy", package name, desktop file and XDG
+data paths. Windows data in `%LOCALAPPDATA%\TypingAcademy`
+(state subfolder for log/lock), per-user Inno Setup installer into
+`%LOCALAPPDATA%\Programs\Typing Academy` (no admin), portable zip,
+PyInstaller onedir windowed exe with multi-size .ico + version
+resource, QtMultimedia excluded (winsound for key sounds), font
+fallbacks Segoe UI/Nirmala UI, backup-URI and chmod Windows fixes,
+`--smoke-test`/`--version`. Real Windows build via GitHub Actions
+windows-latest (`.github/workflows/build-windows.yml`, read-only
+permissions): full suite on Windows, PyInstaller 6.22.3 pinned
+(CVE-2025-59042 affected <6.0.0 only), smoke tests of built +
+portable + silently installed exe, Inno Setup compile, silent
+uninstall, artifacts uploaded. Installer unsigned — SmartScreen
+"More info -> Run anyway" documented; no signing claim. Honest
+limits: built/smoke-tested on a GitHub Windows runner, not yet on a
+real Windows PC; Bengali IME on Windows untested.

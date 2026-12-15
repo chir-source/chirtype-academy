@@ -1,17 +1,28 @@
-# Linux Typing Academy — User Manual
+# Typing Academy — User Manual
 
-Version 0.3.0 · For Linux Mint 22+ (Cinnamon, x86_64)
+Version 0.4.0 · For Linux Mint 22+ (Cinnamon, x86_64) and Windows 10/11 (64-bit)
 
 ## Install
 
 ```bash
-sudo apt install ./linux-typing-academy_0.3.0_amd64.deb
+sudo apt install ./linux-typing-academy_0.4.0_amd64.deb
 typing-academy
 ```
 
 Or find **Linux Typing Academy** in the application menu. Uninstalling
 keeps your typing data; remove `~/.local/share/linux-typing-academy`
 yourself if you also want the data gone.
+
+### Windows
+
+Run `Typing-Academy-0.4.0-windows-x64-setup.exe` (per-user install,
+no administrator password; Start Menu shortcut, optional desktop
+shortcut), or unzip `Typing-Academy-0.4.0-windows-x64-portable.zip`
+anywhere and run `TypingAcademy.exe`. The installer is not
+code-signed, so SmartScreen may say "Windows protected your PC" —
+click **More info → Run anyway**. Upgrading keeps your data;
+uninstalling (Windows Settings → Apps) also keeps it. Your data
+lives in `%LOCALAPPDATA%\TypingAcademy`.
 
 ## First run
 
@@ -84,8 +95,10 @@ Keyboard shortcuts: `Ctrl+1` … `Ctrl+9`, `Ctrl+0` switch pages,
 
 ## Bengali typing
 
-Switch your system input method to Bengali (IBus layout or OpenBangla
-Keyboard), choose a Bengali course/practice, and type normally. The
+Switch your system input method to Bengali — on Linux an IBus layout
+or OpenBangla Keyboard; on Windows add a Bengali keyboard in
+Settings → Time & language and switch with Win+Space — choose a
+Bengali course/practice, and type normally. The
 app receives composed Bengali text from the input method and scores
 whole characters. Finger guidance on the virtual keyboard is exact
 for fixed layouts such as Probhat and best-effort for phonetic input,
@@ -94,7 +107,8 @@ where the same character can be typed several ways.
 ## Your data
 
 Profiles and progress live in
-`~/.local/share/linux-typing-academy/typing-academy.db`. The text you
+`~/.local/share/linux-typing-academy/typing-academy.db` on Linux and
+`%LOCALAPPDATA%\TypingAcademy\typing-academy.db` on Windows. The text you
 type is not stored — only aggregate statistics and texts you save
 yourself. Use **Settings → Back up data** before moving computers,
 and **Restore backup** on the new machine. CSV/PDF exports are in

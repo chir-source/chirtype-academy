@@ -11,6 +11,7 @@ exists only while the user enables diagnostic keystroke logging
 from __future__ import annotations
 
 import logging
+import os
 import shutil
 import sqlite3
 from datetime import datetime, timezone
@@ -200,10 +201,11 @@ class Database:
     def __init__(self, path: Path | str):
         self.path = Path(path)
         self.path.parent.mkdir(parents=True, exist_ok=True)
-        try:
-            self.path.parent.chmod(0o700)   # profiles/progress are private
-        except OSError:
-            pass
+        if os.name != "nt":  # Windows: per-user ACLs; chmod is a no-op
+            try:
+                self.path.parent.chmod(0o700)  # profiles are private
+            except OSError:
+                pass
         existed = self.path.exists() and self.path.stat().st_size > 0
         try:
             self.conn = sqlite3.connect(str(self.path))
@@ -225,10 +227,11 @@ class Database:
             raise DatabaseError(
                 f"Database file is damaged or not a Typing Academy "
                 f"database ({exc}).") from exc
-        try:
-            self.path.chmod(0o600)
-        except OSError:
-            pass
+        if os.name != "nt":
+            try:
+                self.path.chmod(0o600)
+            except OSError:
+                pass
 
     # -- schema ------------------------------------------------------
     @property
@@ -247,7 +250,7 @@ class Database:
         if version > SCHEMA_VERSION:
             raise DatabaseError(
                 f"Database schema v{version} is newer than this app "
-                f"(v{SCHEMA_VERSION}). Please update Linux Typing Academy."
+                f"(v{SCHEMA_VERSION}). Please update Typing Academy."
             )
         if version == SCHEMA_VERSION:
             return

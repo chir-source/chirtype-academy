@@ -1,0 +1,125 @@
+name: Build Windows (Typing Academy)
+
+# Builds the real Windows installer + portable zip on a Windows
+# runner: full test suite on Windows, PyInstaller onedir build,
+# smoke tests of the built/installed/portable exe, Inno Setup
+# installer. Artifacts only — releases are published manually
+# after verification, so this workflow needs read-only access.
+on:
+  workflow_dispatch:
+  push:
+    tags:
+      - "v*"
+
+permissions:
+  contents: read
+
+jobs:
+  build-windows:
+    runs-on: windows-latest
+    env:
+      QT_QPA_PLATFORM: offscreen
+      APP_VERSION: "0.4.0"
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install pinned dependencies
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install -r requirements.txt
+          python -m pip install -r packaging/windows/requirements-windows.txt
+
+      - name: Run full test suite on Windows
+        run: python -m pytest -q
+
+      - name: Smoke test from source
+        run: python -m app.main --smoke-test
+
+      - name: Build icon and PyInstaller bundle
+        run: |
+          python packaging/windows/make_ico.py
+          python -m PyInstaller --noconfirm --clean packaging/windows/typing-academy.spec
+
+      - name: Smoke test built exe
+        shell: pwsh
+        run: |
+          $p = Start-Process -FilePath "dist\TypingAcademy\TypingAcademy.exe" -ArgumentList "--smoke-test" -Wait -PassThru
+          Write-Host "smoke exit code: $($p.ExitCode)"
+          if ($p.ExitCode -ne 0) { exit 1 }
+
+      - name: Build portable zip
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force dist-windows | Out-Null
+          $stage = "portable-stage\Typing Academy"
+          New-Item -ItemType Directory -Force $stage | Out-Null
+          Copy-Item -Recurse -Force "dist\TypingAcademy\*" $stage
+          Copy-Item packaging\windows\README-WINDOWS.txt $stage
+          Copy-Item LICENSE, README.md, USER_MANUAL.md $stage
+          $zip = "dist-windows\Typing-Academy-$env:APP_VERSION-windows-x64-portable.zip"
+          Compress-Archive -Path $stage -DestinationPath $zip -Force
+          # Smoke test the portable copy exactly as unzipped.
+          Expand-Archive $zip -DestinationPath portable-check -Force
+          $exe = "portable-check\Typing Academy\TypingAcademy.exe"
+          $p = Start-Process -FilePath $exe -ArgumentList "--smoke-test" -Wait -PassThru
+          Write-Host "portable smoke exit code: $($p.ExitCode)"
+          if ($p.ExitCode -ne 0) { exit 1 }
+
+      - name: Build installer (Inno Setup)
+        shell: pwsh
+        run: |
+          $iscc = Get-Command iscc -ErrorAction SilentlyContinue
+          if (-not $iscc) {
+            $candidates = @(
+              "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe",
+              "$env:ProgramFiles\Inno Setup 6\ISCC.exe",
+              "${env:ProgramFiles(x86)}\Inno Setup 7\ISCC.exe",
+              "$env:ProgramFiles\Inno Setup 7\ISCC.exe")
+            $found = $candidates | Where-Object { Test-Path $_ } | Select-Object -First 1
+            if (-not $found) {
+              choco install innosetup --no-progress -y
+              $found = $candidates | Where-Object { Test-Path $_ } | Select-Object -First 1
+            }
+            if (-not $found) { throw "ISCC.exe not found" }
+            $isccPath = $found
+          } else {
+            $isccPath = $iscc.Source
+          }
+          Write-Host "Using $isccPath"
+          & $isccPath "/DMyAppVersion=$env:APP_VERSION" "packaging\windows\typing-academy.iss"
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+
+      - name: Silent install, smoke test, uninstall
+        shell: pwsh
+        run: |
+          $setup = "dist-windows\Typing-Academy-$env:APP_VERSION-windows-x64-setup.exe"
+          $dir = "$env:RUNNER_TEMP\TypingAcademyInstall"
+          $p = Start-Process -FilePath $setup -ArgumentList "/VERYSILENT","/SUPPRESSMSGBOXES","/NORESTART","/DIR=$dir" -Wait -PassThru
+          Write-Host "install exit code: $($p.ExitCode)"
+          if ($p.ExitCode -ne 0) { exit 1 }
+          $p = Start-Process -FilePath "$dir\TypingAcademy.exe" -ArgumentList "--smoke-test" -Wait -PassThru
+          Write-Host "installed smoke exit code: $($p.ExitCode)"
+          if ($p.ExitCode -ne 0) { exit 1 }
+          $unins = Get-ChildItem "$dir\unins*.exe" | Select-Object -First 1
+          $p = Start-Process -FilePath $unins.FullName -ArgumentList "/VERYSILENT","/SUPPRESSMSGBOXES","/NORESTART" -Wait -PassThru
+          Write-Host "uninstall exit code: $($p.ExitCode)"
+          if ($p.ExitCode -ne 0) { exit 1 }
+
+      - name: Checksums and listing
+        shell: pwsh
+        run: |
+          Get-ChildItem dist-windows | Format-Table Name, Length
+          Get-ChildItem dist-windows -File | ForEach-Object {
+            $h = (Get-FileHash $_.FullName -Algorithm SHA256).Hash.ToLower()
+            "$h  $($_.Name)" | Tee-Object -Append dist-windows\SHA256SUMS-windows.txt
+          }
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: typing-academy-windows-${{ env.APP_VERSION }}
+          path: dist-windows/
+          if-no-files-found: error

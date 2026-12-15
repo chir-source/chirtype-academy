@@ -8,7 +8,7 @@
 set -e
 cd "$(dirname "$0")/.."
 PROJECT_ROOT="$PWD"
-VERSION="0.3.0"
+VERSION="0.4.0"
 OUT_DIR="${1:-$PROJECT_ROOT/packaging}"
 STAGE="$PROJECT_ROOT/packaging/deb-root"
 LIBDIR="$STAGE/usr/lib/linux-typing-academy"

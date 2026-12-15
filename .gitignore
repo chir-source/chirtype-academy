@@ -13,3 +13,9 @@ packaging/AppDir/
 packaging/portable-root/
 *.AppImage
 *.tar.gz
+dist/
+build/
+dist-windows/
+portable-stage/
+portable-check/
+*.spec.bak

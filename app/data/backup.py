@@ -14,7 +14,6 @@ import shutil
 import sqlite3
 from datetime import datetime
 from pathlib import Path
-from urllib.parse import quote
 
 from app.data.db import SCHEMA_VERSION, Database, DatabaseError
 
@@ -56,10 +55,11 @@ def backup_database(db: Database, destination: Path | str) -> Path:
     if destination.exists() or destination.is_symlink():
         destination.unlink()
     db.conn.execute("VACUUM INTO ?", (str(destination),))
-    try:
-        destination.chmod(0o600)
-    except OSError:
-        pass
+    if os.name != "nt":
+        try:
+            destination.chmod(0o600)
+        except OSError:
+            pass
     if not is_valid_backup(destination):
         destination.unlink(missing_ok=True)
         raise DatabaseError("Backup failed its integrity check and was removed.")
@@ -76,8 +76,9 @@ def is_valid_backup(path: Path | str) -> bool:
             return False
     except OSError:
         return False
-    # Quote the path so '?'/'#' in a filename cannot inject URI params.
-    uri = "file:" + quote(str(path.resolve())) + "?mode=ro"
+    # as_uri() percent-encodes '?'/'#'/spaces (and handles Windows
+    # drive letters) so a filename cannot inject URI parameters.
+    uri = path.resolve().as_uri() + "?mode=ro"
     try:
         conn = sqlite3.connect(uri, uri=True)
         try:
@@ -133,7 +134,7 @@ def restore_database(db: Database, source: Path | str) -> Path:
             "That file is the current database; nothing to restore.")
     if not is_valid_backup(source):
         raise DatabaseError(
-            "That file is not a valid Linux Typing Academy backup. "
+            "That file is not a valid Typing Academy backup. "
             "Nothing has been changed.")
     db_path = db.path
     stamp = datetime.now().strftime("%Y%m%d-%H%M%S")
@@ -143,7 +144,11 @@ def restore_database(db: Database, source: Path | str) -> Path:
     shutil.copy2(db_path, safety)
     try:
         shutil.copy2(source, incoming)
-        incoming.chmod(0o600)
+        if os.name != "nt":
+            try:
+                incoming.chmod(0o600)
+            except OSError:
+                pass
         db.conn.close()
         os.replace(incoming, db_path)          # atomic swap
         for suffix in ("-wal", "-shm"):

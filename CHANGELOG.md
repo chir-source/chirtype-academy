@@ -1,5 +1,39 @@
 # Changelog
 
+## 0.4.0 — 2026-12-15
+
+- **Now on Windows.** The same app — six colour themes, 30–60 day
+  schedule, English + Bengali courses, My Plan, finger guide, tests,
+  games, statistics — as a per-user installer
+  (`Typing-Academy-0.4.0-windows-x64-setup.exe`, no admin rights,
+  Start Menu shortcut, in-place upgrades) and a portable zip.
+  Display name on Windows is "Typing Academy"; Linux keeps
+  "Linux Typing Academy", its package name and its data paths.
+- Platform paths: Windows data/logs/lock in
+  `%LOCALAPPDATA%\TypingAcademy` (survives upgrade/uninstall),
+  macOS Application Support, Linux XDG unchanged;
+  `TYPING_ACADEMY_DATA_DIR` override works everywhere. Backups are
+  cross-platform (make one on Linux, restore it on Windows).
+- Windows fixes: font fallbacks (Segoe UI + Nirmala UI for Bengali
+  shaping), key sounds via winsound (QtMultimedia excluded from the
+  Windows bundle), backup validation URI handling for drive letters
+  / spaces / `#` / `?` in paths, no POSIX chmod on Windows,
+  fractional-DPI (125%/150%) rounding policy, app icon + version
+  resource on the .exe.
+- `--smoke-test` headless self-check (real main window + throwaway
+  database, user data untouched) and `--version`.
+- Windows binaries are built and verified on a GitHub Actions
+  Windows runner (`.github/workflows/build-windows.yml`): full test
+  suite on Windows, PyInstaller onedir build (pinned 6.22.3),
+  smoke tests of the built, portable and silently-installed exe,
+  Inno Setup installer, silent uninstall. The installer is
+  unsigned, so SmartScreen may warn (More info → Run anyway) —
+  stated in the README and release notes.
+- Linux formats rebuilt at 0.4.0 for consistency (.deb, AppImage,
+  portable tar.gz, source zip); one SHA256SUMS covers Linux +
+  Windows + source. No schema change (still v4); existing data is
+  kept on every platform.
+
 ## 0.3.0 — 2026-12-15
 
 - **Colour-shaded UI with six themes.** Midnight Dark and Daylight

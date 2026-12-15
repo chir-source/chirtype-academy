@@ -1,7 +1,7 @@
-# Linux Typing Academy
+# Typing Academy (Linux + Windows)
 
-A complete, professional-grade desktop typing tutor for **Linux Mint 22+**
-(Cinnamon, x86_64): structured courses from home-row basics to
+A complete, professional-grade desktop typing tutor for **Linux**
+(Mint 22+/Cinnamon, x86_64) and **Windows 10/11** (64-bit): structured courses from home-row basics to
 professional speed training, real-time practice with a finger-guided
 virtual keyboard, timed tests, adaptive accuracy training, statistics
 with charts and reports, typing games, custom practice, and both
@@ -19,37 +19,59 @@ with charts and reports, typing games, custom practice, and both
 
 Get the file for your distribution from the
 [GitHub releases](https://github.com/chir-source/linux-typing-academy/releases)
-page. All formats are x86_64, fully offline, and share the same data
-folder (`~/.local/share/linux-typing-academy/`).
+page. All formats are x86_64, fully offline. On Linux every format
+shares the same data folder (`~/.local/share/linux-typing-academy/`);
+on Windows data lives in `%LOCALAPPDATA%\TypingAcademy`. A backup
+made on one system restores on the other.
 
 ### Debian / Ubuntu / Linux Mint — `.deb` (recommended)
 
 ```bash
-sudo apt install ./linux-typing-academy_0.3.0_amd64.deb
+sudo apt install ./linux-typing-academy_0.4.0_amd64.deb
 typing-academy
 ```
 
 ### Fedora / Arch / openSUSE / any distro — AppImage
 
 ```bash
-chmod +x Linux-Typing-Academy-0.3.0-x86_64.AppImage
-./Linux-Typing-Academy-0.3.0-x86_64.AppImage
+chmod +x Linux-Typing-Academy-0.4.0-x86_64.AppImage
+./Linux-Typing-Academy-0.4.0-x86_64.AppImage
 ```
 
 ### Any distro, no installation — portable tarball
 
 ```bash
-tar -xzf linux-typing-academy-0.3.0-linux-x86_64.tar.gz
-cd linux-typing-academy-0.3.0
+tar -xzf linux-typing-academy-0.4.0-linux-x86_64.tar.gz
+cd linux-typing-academy-0.4.0
 ./typing-academy
 ```
 
-Every format bundles a trimmed PySide6 (Mint 22 ships no
+### Windows 10/11 (64-bit) — installer (recommended)
+
+Download `Typing-Academy-0.4.0-windows-x64-setup.exe` and run it.
+It installs for your user account only (no administrator password),
+adds a Start Menu shortcut, and upgrades in place keeping your data
+in `%LOCALAPPDATA%\TypingAcademy`. Uninstall from Windows Settings →
+Apps; your data folder is kept unless you delete it yourself.
+
+The installer is **not code-signed**, so Windows SmartScreen may
+show "Windows protected your PC" — click **More info → Run anyway**.
+Verify the download against `SHA256SUMS-0.4.0.txt` on the release
+page if you want to be sure it is the genuine file.
+
+### Windows — portable zip (no installation)
+
+Download `Typing-Academy-0.4.0-windows-x64-portable.zip`, unzip
+anywhere, and run `TypingAcademy.exe`. Same data folder as the
+installer edition. See `README-WINDOWS.txt` inside the zip,
+including Bengali keyboard setup on Windows (Win+Space to switch).
+
+Every Linux format bundles a trimmed PySide6 (Mint 22 ships no
 `python3-pyside6` apt package). The AppImage and portable editions
 use your system's `python3` (3.11 or newer — Fedora 38+, Arch,
 openSUSE Leap 15.6+/Tumbleweed, Debian 12+, Ubuntu 23.04+, Mint 22+)
 plus common desktop libraries (libGL/libEGL, fontconfig, libxcb).
-Verify downloads against `SHA256SUMS-0.3.0.txt` on the release page.
+Verify downloads against `SHA256SUMS-0.4.0.txt` on the release page.
 See [USER_MANUAL.md](USER_MANUAL.md).
 
 ## Run from source
@@ -102,3 +124,10 @@ packaging/build-deb.sh
 MIT — Copyright © 2026 Sathi Patra. See [LICENSE](LICENSE).
 Bundled PySide6/Qt libraries are used under LGPL-3.0 and can be
 replaced with your own build; all curriculum content is original.
+The Windows build is packaged with PyInstaller (GPL with an
+exception permitting distribution of the bundled app) and its
+installer is built with Inno Setup (its own permissive licence);
+neither changes this app's MIT licence. Windows binaries are built
+by GitHub Actions (`.github/workflows/build-windows.yml`) from this
+source: test suite, PyInstaller build, smoke tests and a silent
+install/uninstall check run on a Windows runner for every build.

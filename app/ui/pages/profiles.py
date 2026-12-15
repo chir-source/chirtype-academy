@@ -3,6 +3,8 @@
 from __future__ import annotations
 
 from PySide6.QtCore import Qt, Signal
+
+from app import APP_NAME
 from PySide6.QtWidgets import (
     QDialog, QDialogButtonBox, QHBoxLayout, QLabel, QLineEdit,
     QListWidget, QListWidgetItem, QMessageBox, QPushButton,
@@ -25,7 +27,7 @@ class CreateProfileDialog(QDialog):
         layout.setContentsMargins(24, 20, 24, 20)
         layout.setSpacing(12)
         heading = QLabel(
-            "Welcome to Linux Typing Academy" if first_run else "Create a new profile"
+            f"Welcome to {APP_NAME}" if first_run else "Create a new profile"
         )
         heading.setObjectName("sectionTitle")
         text = QLabel(
