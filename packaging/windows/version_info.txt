@@ -1,5 +1,5 @@
 # UTF-8
-# Windows version resource for TypingAcademy.exe (PyInstaller format).
+# Windows version resource for ChirTypeAcademy.exe (PyInstaller format).
 VSVersionInfo(
   ffi=FixedFileInfo(
     filevers=(0, 4, 0, 0),
@@ -17,12 +17,12 @@ VSVersionInfo(
         StringTable(
           '040904B0',
           [StringStruct('CompanyName', 'Sathi Patra'),
-           StringStruct('FileDescription', 'Typing Academy - offline typing tutor'),
+           StringStruct('FileDescription', 'ChirType Academy - English & Bengali Typing Tutor'),
            StringStruct('FileVersion', '0.4.0'),
-           StringStruct('InternalName', 'TypingAcademy'),
+           StringStruct('InternalName', 'ChirTypeAcademy'),
            StringStruct('LegalCopyright', 'Copyright (c) 2026 Sathi Patra. MIT Licence.'),
-           StringStruct('OriginalFilename', 'TypingAcademy.exe'),
-           StringStruct('ProductName', 'Typing Academy'),
+           StringStruct('OriginalFilename', 'ChirTypeAcademy.exe'),
+           StringStruct('ProductName', 'ChirType Academy'),
            StringStruct('ProductVersion', '0.4.0')])
       ]),
     VarFileInfo([VarStruct('Translation', [1033, 1200])])

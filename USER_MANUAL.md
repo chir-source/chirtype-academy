@@ -1,28 +1,31 @@
-# Typing Academy — User Manual
+# ChirType Academy — English & Bengali Typing Tutor — User Manual
 
 Version 0.4.0 · For Linux Mint 22+ (Cinnamon, x86_64) and Windows 10/11 (64-bit)
 
 ## Install
 
 ```bash
-sudo apt install ./linux-typing-academy_0.4.0_amd64.deb
-typing-academy
+sudo apt install ./ChirType-Academy-0.4.0-Linux-amd64.deb
+chirtype-academy
 ```
 
-Or find **Linux Typing Academy** in the application menu. Uninstalling
+Or find **ChirType Academy** in the application menu. (Formerly
+Linux Typing Academy; the package and data folder keep their old
+names, so upgrading keeps all your data. The old `typing-academy`
+command still works.) Uninstalling
 keeps your typing data; remove `~/.local/share/linux-typing-academy`
 yourself if you also want the data gone.
 
 ### Windows
 
-Run `Typing-Academy-0.4.0-windows-x64-setup.exe` (per-user install,
+Run `ChirType-Academy-0.4.0-Windows-Setup.exe` (per-user install,
 no administrator password; Start Menu shortcut, optional desktop
-shortcut), or unzip `Typing-Academy-0.4.0-windows-x64-portable.zip`
-anywhere and run `TypingAcademy.exe`. The installer is not
+shortcut), or unzip `ChirType-Academy-0.4.0-Windows-Portable.zip`
+anywhere and run `ChirTypeAcademy.exe`. The installer is not
 code-signed, so SmartScreen may say "Windows protected your PC" —
 click **More info → Run anyway**. Upgrading keeps your data;
 uninstalling (Windows Settings → Apps) also keeps it. Your data
-lives in `%LOCALAPPDATA%\TypingAcademy`.
+lives in `%LOCALAPPDATA%\ChirTypeAcademy`.
 
 ## First run
 
@@ -108,7 +111,7 @@ where the same character can be typed several ways.
 
 Profiles and progress live in
 `~/.local/share/linux-typing-academy/typing-academy.db` on Linux and
-`%LOCALAPPDATA%\TypingAcademy\typing-academy.db` on Windows. The text you
+`%LOCALAPPDATA%\ChirTypeAcademy\typing-academy.db` on Windows. The text you
 type is not stored — only aggregate statistics and texts you save
 yourself. Use **Settings → Back up data** before moving computers,
 and **Restore backup** on the new machine. CSV/PDF exports are in

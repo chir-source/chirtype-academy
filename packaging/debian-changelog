@@ -1,9 +1,12 @@
 linux-typing-academy (0.4.0) stable; urgency=medium
 
-  * Now on Windows too: same app as a per-user installer and
-    portable zip (built/tested on a GitHub Actions Windows runner).
-    Linux name, package and data paths unchanged.
-  * Platform paths (Windows %LOCALAPPDATA%, macOS, Linux XDG),
+  * Renamed to ChirType Academy — English & Bengali Typing Tutor
+    (formerly Linux Typing Academy), now on Windows too: same app
+    as a per-user installer and portable zip (built/tested on a
+    GitHub Actions Windows runner). Package name, desktop id and
+    data paths unchanged, so this upgrades in place keeping data;
+    chirtype-academy command added.
+  * Platform paths (Windows %LOCALAPPDATA%\ChirTypeAcademy, macOS, Linux XDG),
     Windows font fallbacks (Segoe UI/Nirmala UI), winsound key
     sounds, backup URI fix for Windows paths, --smoke-test flag.
   * No schema change (v4); existing data kept.

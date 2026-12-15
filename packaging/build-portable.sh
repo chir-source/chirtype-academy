@@ -1,9 +1,9 @@
 #!/bin/bash
-# Build the portable tarball for Linux Typing Academy (any x86_64 Linux
+# Build the portable tarball for ChirType Academy (any x86_64 Linux
 # distro; no installation, no root, extract and run).
 #
 # Usage: packaging/build-portable.sh [OUT_DIR]
-# Output: linux-typing-academy-<version>-linux-x86_64.tar.gz
+# Output: ChirType-Academy-<version>-Linux-Portable.tar.gz
 #
 # Bundles the app + trimmed vendored PySide6. Host must provide
 # python3 >= 3.11 and common desktop libraries (libGL/libEGL,
@@ -13,7 +13,7 @@ cd "$(dirname "$0")/.."
 PROJECT_ROOT="$PWD"
 VERSION="0.4.0"
 OUT_DIR="${1:-$PROJECT_ROOT/packaging}"
-NAME="linux-typing-academy-${VERSION}"
+NAME="chirtype-academy-${VERSION}"
 STAGE="$PROJECT_ROOT/packaging/portable-root/$NAME"
 
 bash packaging/vendor-pyside6.sh >/dev/null
@@ -30,23 +30,25 @@ cp packaging/icons/*.png "$STAGE/icons/"
 
 cat > "$STAGE/typing-academy" <<'EOF'
 #!/bin/sh
-# Linux Typing Academy — portable launcher.
+# ChirType Academy — portable launcher.
 HERE="$(dirname "$(readlink -f "$0")")"
 PYTHONPATH="$HERE/vendor:$HERE"
 export PYTHONPATH
 exec /usr/bin/python3 -P -m app.main "$@"
 EOF
 chmod 755 "$STAGE/typing-academy"
+cp "$STAGE/typing-academy" "$STAGE/chirtype-academy"
+chmod 755 "$STAGE/chirtype-academy"
 
 cat > "$STAGE/README-INSTALL.md" <<EOF
-# Linux Typing Academy $VERSION — portable edition
+# ChirType Academy $VERSION — portable edition (Linux)
 
 Works on any x86_64 Linux distribution. No installation, no root.
 
 ## Run
 
 \`\`\`bash
-tar -xzf linux-typing-academy-${VERSION}-linux-x86_64.tar.gz
+tar -xzf ChirType-Academy-${VERSION}-Linux-Portable.tar.gz
 cd $NAME
 ./typing-academy
 \`\`\`
@@ -70,10 +72,10 @@ EOF
 
 find "$STAGE" -type d -exec chmod 755 {} +
 find "$STAGE" -type f -exec chmod 644 {} +
-chmod 755 "$STAGE/typing-academy"
+chmod 755 "$STAGE/typing-academy" "$STAGE/chirtype-academy"
 
 mkdir -p "$OUT_DIR"
-OUT="$OUT_DIR/linux-typing-academy-${VERSION}-linux-x86_64.tar.gz"
+OUT="$OUT_DIR/ChirType-Academy-${VERSION}-Linux-Portable.tar.gz"
 rm -f "$OUT"
 tar -czf "$OUT" -C "$PROJECT_ROOT/packaging/portable-root" "$NAME"
 echo "Built: $OUT ($(du -h "$OUT" | cut -f1))"

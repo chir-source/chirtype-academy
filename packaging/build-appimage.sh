@@ -1,9 +1,9 @@
 #!/bin/bash
-# Build the AppImage for Linux Typing Academy (universal Linux format:
+# Build the AppImage for ChirType Academy (universal Linux format:
 # Fedora, Arch, openSUSE, Debian, Ubuntu, Mint, ...).
 #
 # Usage: packaging/build-appimage.sh [OUT_DIR]
-# Output: Linux-Typing-Academy-<version>-x86_64.AppImage
+# Output: ChirType-Academy-<version>-Linux-x86_64.AppImage
 #
 # The AppImage bundles the app and a trimmed vendored PySide6
 # (QtCore/QtGui/QtWidgets). It does NOT bundle Python: the host must
@@ -37,7 +37,7 @@ cp README.md USER_MANUAL.md LICENSE "$APPDIR/usr/share/doc/linux-typing-academy/
 # caller's) and -P so the cwd cannot shadow app/PySide6 modules.
 cat > "$APPDIR/AppRun" <<'EOF'
 #!/bin/sh
-# Linux Typing Academy — AppImage entry point.
+# ChirType Academy — AppImage entry point.
 HERE="$(dirname "$(readlink -f "$0")")"
 PYTHONPATH="$HERE/usr/lib/linux-typing-academy/vendor:$HERE/usr/lib/linux-typing-academy"
 export PYTHONPATH
@@ -70,7 +70,7 @@ if [ ! -x "$APPIMAGETOOL" ]; then
 fi
 
 mkdir -p "$OUT_DIR"
-OUT="$OUT_DIR/Linux-Typing-Academy-${VERSION}-x86_64.AppImage"
+OUT="$OUT_DIR/ChirType-Academy-${VERSION}-Linux-x86_64.AppImage"
 rm -f "$OUT"
 # --appimage-extract-and-run works without FUSE (containers/VMs).
 ARCH=x86_64 "$APPIMAGETOOL" --appimage-extract-and-run "$APPDIR" "$OUT"

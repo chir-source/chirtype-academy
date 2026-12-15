@@ -1,4 +1,4 @@
-# Linux Typing Academy — Development Status
+# ChirType Academy — Development Status
 
 Last updated: 2026-12-15 (v0.4.0 — Windows release)
 
@@ -257,25 +257,40 @@ Fixes/features:
   PC; real IBus/OpenBangla IME behaviour still untested.
 
 
-## Windows release (2026-12-15, v0.4.0)
+## Windows release + rename (2026-12-15, v0.4.0)
 
-Decisions: version 0.4.0 ("now on Windows" is a feature release, not
-a patch) with Linux formats rebuilt at the same version so one
-release/SHA256SUMS covers everything; display name "Typing Academy"
-on Windows (installer, shortcuts, About, window title) while Linux
-keeps "Linux Typing Academy", package name, desktop file and XDG
-data paths. Windows data in `%LOCALAPPDATA%\TypingAcademy`
-(state subfolder for log/lock), per-user Inno Setup installer into
-`%LOCALAPPDATA%\Programs\Typing Academy` (no admin), portable zip,
-PyInstaller onedir windowed exe with multi-size .ico + version
-resource, QtMultimedia excluded (winsound for key sounds), font
-fallbacks Segoe UI/Nirmala UI, backup-URI and chmod Windows fixes,
-`--smoke-test`/`--version`. Real Windows build via GitHub Actions
+Decisions: version 0.4.0 ("now on Windows" + rename is a feature
+release, not a patch) with Linux formats rebuilt at the same
+version so one release/SHA256SUMS covers everything. Product name
+on BOTH platforms: **ChirType Academy — English & Bengali Typing
+Tutor** (Sathi's decision; formerly Linux Typing Academy). Internal
+Linux ids deliberately unchanged for clean upgrades: deb package
+`linux-typing-academy`, desktop file `linux-typing-academy.desktop`,
+icon `linux-typing-academy`, XDG data/state paths, DB filename;
+new `chirtype-academy` command added, `typing-academy` kept.
+Windows data in `%LOCALAPPDATA%\ChirTypeAcademy` (state subfolder
+for log/lock), per-user Inno Setup installer into
+`%LOCALAPPDATA%\Programs\ChirType Academy` (no admin), portable
+zip, PyInstaller onedir windowed `ChirTypeAcademy.exe` with
+multi-size .ico + version resource, QtMultimedia excluded
+(winsound for key sounds), font fallbacks Segoe UI/Nirmala UI,
+backup-URI/chmod/dashboard-overflow Windows fixes (found by the
+first Windows CI run: 4 failures — POSIX mode assert, `?` illegal
+in Windows filenames x2, stat-card overflow with Segoe UI),
+`--smoke-test`/`--version`. Asset names: ChirType-Academy-0.4.0-
+Windows-Setup.exe / -Windows-Portable.zip / -Linux-amd64.deb /
+-Linux-x86_64.AppImage / -Linux-Portable.tar.gz / -Source.zip.
+Repo slug stays chir-source/linux-typing-academy (rename optional
+later; GitHub redirects old slug, but not done without Sathi's
+explicit go-ahead). Real Windows build via GitHub Actions
 windows-latest (`.github/workflows/build-windows.yml`, read-only
-permissions): full suite on Windows, PyInstaller 6.22.3 pinned
-(CVE-2025-59042 affected <6.0.0 only), smoke tests of built +
-portable + silently installed exe, Inno Setup compile, silent
-uninstall, artifacts uploaded. Installer unsigned — SmartScreen
-"More info -> Run anyway" documented; no signing claim. Honest
-limits: built/smoke-tested on a GitHub Windows runner, not yet on a
-real Windows PC; Bengali IME on Windows untested.
+permissions; workflow_dispatch via API token returned 403
+"Resource not accessible by personal access token", so builds are
+triggered by pushing the v0.4.0 tag): full suite on Windows,
+PyInstaller 6.22.3 pinned (CVE-2025-59042 affected <6.0.0 only),
+smoke tests of built + portable + silently installed exe, Inno
+Setup compile, silent uninstall, artifacts uploaded. Installer
+unsigned — SmartScreen "More info -> Run anyway" documented; no
+signing claim. Honest limits: built/smoke-tested on a GitHub
+Windows runner, not yet on a real Windows PC; Bengali IME on
+Windows untested.

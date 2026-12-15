@@ -1,4 +1,4 @@
-# Linux Typing Academy — Development Roadmap
+# ChirType Academy — Development Roadmap
 
 Phase-gated development. Every phase ends the same way: run the app,
 test what was built, run the automated suite, fix bugs, verify earlier

@@ -2,9 +2,9 @@
 
 Linux: XDG base directories (``~/.local/share/linux-typing-academy``
 and ``~/.local/state/linux-typing-academy``) — unchanged since 0.1.0.
-Windows: ``%LOCALAPPDATA%\\TypingAcademy`` with logs/lock in its
+Windows: ``%LOCALAPPDATA%\\ChirTypeAcademy`` with logs/lock in its
 ``state`` subfolder (per-user, no admin rights, survives upgrades
-and uninstall). macOS: ``~/Library/Application Support/TypingAcademy``.
+and uninstall). macOS: ``~/Library/Application Support/ChirTypeAcademy``.
 Tests (and anyone who wants a portable data folder) can override the
 data directory with ``TYPING_ACADEMY_DATA_DIR`` on every platform;
 the state/log directory follows it so nothing leaks into the real home.
@@ -76,7 +76,7 @@ def _xdg_dir(env_var: str, environ, fallback: Path) -> Path:
     return fallback / APP_ID
 
 
-WINDOWS_APP_DIR = "TypingAcademy"
+WINDOWS_APP_DIR = "ChirTypeAcademy"
 
 
 def get_paths(platform: str | None = None, environ=None,

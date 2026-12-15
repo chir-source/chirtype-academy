@@ -1,11 +1,11 @@
 [Desktop Entry]
 Type=Application
-Name=Linux Typing Academy
-GenericName=Typing Tutor
-Comment=Learn touch typing in English and Bengali, fully offline
+Name=ChirType Academy
+GenericName=English & Bengali Typing Tutor
+Comment=Free offline English and Bengali typing tutor — learn touch typing in 30-60 days
 Exec=typing-academy
 Icon=linux-typing-academy
 Terminal=false
 Categories=Education;
-Keywords=typing;keyboard;learn;bengali;practice;
-StartupWMClass=Linux Typing Academy
+Keywords=typing;tutor;touch typing;bengali;keyboard;learn;practice;test;
+StartupWMClass=ChirType Academy

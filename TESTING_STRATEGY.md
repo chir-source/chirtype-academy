@@ -1,4 +1,4 @@
-# Linux Typing Academy — Testing Strategy
+# ChirType Academy — Testing Strategy
 
 Rule zero: **never claim a feature is complete without testing it,**
 and always say which kind of testing it was — automated, manual in

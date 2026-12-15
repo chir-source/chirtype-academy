@@ -4,11 +4,12 @@ from __future__ import annotations
 
 from PySide6.QtWidgets import QLabel, QScrollArea, QVBoxLayout, QWidget
 
-from app import APP_NAME, __version__
+from app import APP_FULL_NAME, APP_NAME, __version__
 
 _TEXT = f"""
-<h2>{APP_NAME} {__version__}</h2>
-<p>A professional typing tutor for Linux and Windows — structured lessons,
+<h2>{APP_FULL_NAME} {__version__}</h2>
+<p>A free, fully offline English &amp; Bengali typing tutor for
+Windows and Linux (formerly Linux Typing Academy) — structured lessons,
 real-time practice, speed tests, adaptive accuracy training and
 statistics for English and Bengali typing. Includes a day-by-day
 30–60 day schedule and six colour themes (Settings).</p>

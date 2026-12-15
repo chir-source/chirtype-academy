@@ -235,7 +235,7 @@ class SettingsPage(QWidget):
         stamp = datetime.now().strftime("%Y%m%d-%H%M%S")
         path, _ = QFileDialog.getSaveFileName(
             self, "Back up typing data",
-            f"typing-academy-backup-{stamp}.db", "Database files (*.db)")
+            f"chirtype-academy-backup-{stamp}.db", "Database files (*.db)")
         if not path:
             return
         try:
@@ -256,7 +256,7 @@ class SettingsPage(QWidget):
         if not is_valid_backup(path):
             QMessageBox.warning(
                 self, "Invalid backup",
-                "That file is not a valid Typing Academy backup. "
+                "That file is not a valid ChirType Academy backup. "
                 "Nothing has been changed.")
             return
         answer = QMessageBox.question(

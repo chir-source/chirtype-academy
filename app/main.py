@@ -77,7 +77,7 @@ def smoke_test() -> int:
     user's data is never touched), then exit 0. Prints one line."""
     os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
     app = QApplication.instance() or _make_app([sys.argv[0]])
-    with tempfile.TemporaryDirectory(prefix="typing-academy-smoke-") as tmp:
+    with tempfile.TemporaryDirectory(prefix="chirtype-academy-smoke-") as tmp:
         paths = AppPaths(data_dir=Path(tmp), state_dir=Path(tmp) / "state")
         paths.ensure()
         db = Database(paths.db_path)

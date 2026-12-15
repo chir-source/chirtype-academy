@@ -59,6 +59,8 @@ class DashboardPage(QWidget):
         self._title.setObjectName("pageTitle")
         self._subtitle = QLabel("")
         self._subtitle.setObjectName("pageSubtitle")
+        self._subtitle.setWordWrap(True)
+        self._title.setWordWrap(True)
         layout.addWidget(self._title)
         layout.addWidget(self._subtitle)
 
@@ -85,6 +87,8 @@ class DashboardPage(QWidget):
         weekly_title.setObjectName("sectionTitle")
         self._weekly_hint = QLabel("")
         self._weekly_hint.setObjectName("muted")
+        self._weekly_hint.setWordWrap(True)
+        weekly_title.setWordWrap(True)
         self._chart = WeeklyBarChart()
         weekly_layout.addWidget(weekly_title)
         weekly_layout.addWidget(self._weekly_hint)

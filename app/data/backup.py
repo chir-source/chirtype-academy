@@ -134,7 +134,7 @@ def restore_database(db: Database, source: Path | str) -> Path:
             "That file is the current database; nothing to restore.")
     if not is_valid_backup(source):
         raise DatabaseError(
-            "That file is not a valid Typing Academy backup. "
+            "That file is not a valid ChirType Academy backup. "
             "Nothing has been changed.")
     db_path = db.path
     stamp = datetime.now().strftime("%Y%m%d-%H%M%S")

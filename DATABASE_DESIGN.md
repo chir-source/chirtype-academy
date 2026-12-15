@@ -1,4 +1,4 @@
-# Linux Typing Academy — Database Design
+# ChirType Academy — Database Design
 
 Single SQLite database per installation, all profiles inside it.
 Location: `~/.local/share/linux-typing-academy/typing-academy.db`

@@ -1,5 +1,5 @@
 #!/bin/bash
-# Launch Linux Typing Academy from source.
+# Launch ChirType Academy from source.
 # Uses the project virtual environment if present, else python3.
 set -e
 cd "$(dirname "$0")"

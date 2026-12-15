@@ -81,6 +81,9 @@ def test_corrupt_database_raises_database_error(tmp_path):
         Database(path)
 
 
+@pytest.mark.skipif(os.name == "nt",
+                    reason="POSIX modes do not exist on Windows; "
+                           "per-user ACLs protect the data folder")
 def test_database_file_permissions(db):
     assert stat.S_IMODE(os.stat(db.path).st_mode) == 0o600
 
@@ -106,8 +109,11 @@ def test_backup_validation_rejects_trigger_and_wrong_columns(tmp_path):
 
 
 def test_backup_path_with_question_mark(db, tmp_path):
+    # '?' is illegal in Windows filenames; '#' is the URI-fragment
+    # hazard there. Both must be percent-encoded in the SQLite URI.
     ProfileRepository(db).create("Alice")
-    dest = tmp_path / "a?mode=rw.db"
+    name = "a#mode=rw.db" if os.name == "nt" else "a?mode=rw.db"
+    dest = tmp_path / name
     backup_database(db, dest)
     assert is_valid_backup(dest) is True
 

@@ -1,4 +1,4 @@
-# Linux Typing Academy — Architecture
+# ChirType Academy — Architecture
 
 Status: **approved 2026-12-15; implemented as v0.1.0**
 (see DEVELOPMENT_STATUS.md). This document was the Phase 0 deliverable

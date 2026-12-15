@@ -2,7 +2,7 @@
 
 from pathlib import Path
 
-from app import app_name_for_platform
+from app import APP_FULL_NAME, APP_NAME, FORMER_NAME
 from app.config import get_paths
 from app.data.backup import backup_database, is_valid_backup, restore_database
 from app.data.db import Database
@@ -10,10 +10,11 @@ from app.data.repositories import ProfileRepository
 from app.ui.fonts import FONT_FAMILIES
 
 
-def test_display_name_per_platform():
-    assert app_name_for_platform("win32") == "Typing Academy"
-    assert app_name_for_platform("linux") == "Linux Typing Academy"
-    assert app_name_for_platform("darwin") == "Linux Typing Academy"
+def test_display_name_is_chirtype_on_both_platforms():
+    assert APP_NAME == "ChirType Academy"
+    assert APP_FULL_NAME == (
+        "ChirType Academy — English & Bengali Typing Tutor")
+    assert FORMER_NAME == "Linux Typing Academy"
 
 
 def test_windows_paths_use_localappdata():
@@ -21,7 +22,7 @@ def test_windows_paths_use_localappdata():
         platform="win32",
         environ={"LOCALAPPDATA": r"C:\Users\A User\AppData\Local"},
         home=Path(r"C:\Users\A User"))
-    assert paths.data_dir.name == "TypingAcademy"
+    assert paths.data_dir.name == "ChirTypeAcademy"
     assert "Local" in str(paths.data_dir)
     assert paths.state_dir == paths.data_dir / "state"
     assert paths.db_path.name == "typing-academy.db"
@@ -32,7 +33,7 @@ def test_windows_paths_use_localappdata():
 def test_windows_paths_fallback_without_localappdata():
     home = Path("C:/Users/ব্যবহারকারী")  # Unicode username
     paths = get_paths(platform="win32", environ={}, home=home)
-    assert paths.data_dir == home / "AppData" / "Local" / "TypingAcademy"
+    assert paths.data_dir == home / "AppData" / "Local" / "ChirTypeAcademy"
 
 
 def test_override_wins_on_windows(tmp_path):
@@ -62,7 +63,7 @@ def test_macos_paths():
     home = Path("/Users/learner")
     paths = get_paths(platform="darwin", environ={}, home=home)
     assert paths.data_dir == (
-        home / "Library/Application Support/TypingAcademy")
+        home / "Library/Application Support/ChirTypeAcademy")
 
 
 def test_font_fallbacks_cover_windows_and_bengali():
@@ -74,15 +75,16 @@ def test_font_fallbacks_cover_windows_and_bengali():
 
 
 def test_backup_roundtrip_with_spaces_and_uri_chars(tmp_path):
-    """Backup validation builds a SQLite URI; spaces, '#', '?' and
+    """Backup validation builds a SQLite URI; spaces, '#' and
     Unicode in the path (common in Windows user folders) must not
-    break or inject URI parameters."""
-    folder = tmp_path / "My Backups #1 ? বাংলা"
+    break or inject URI parameters. ('?' cannot occur in a Windows
+    filename at all; it is covered on POSIX in test_audit_fixes.)"""
+    folder = tmp_path / "My Backups #1 বাংলা"
     folder.mkdir()
     db = Database(folder / "live.db")
     try:
         ProfileRepository(db).create("Learner One")
-        backup = backup_database(db, folder / "backup ?#.db")
+        backup = backup_database(db, folder / "backup #.db")
         assert is_valid_backup(backup)
         ProfileRepository(db).create("Learner Two")
         restore_database(db, backup)

@@ -1,6 +1,6 @@
-# PyInstaller spec: Typing Academy for Windows (onedir, windowed).
+# PyInstaller spec: ChirType Academy for Windows (onedir, windowed).
 # Build (on Windows):  pyinstaller --noconfirm --clean packaging/windows/typing-academy.spec
-# Output: dist/TypingAcademy/TypingAcademy.exe (+ _internal/)
+# Output: dist/ChirTypeAcademy/ChirTypeAcademy.exe (+ _internal/)
 import os
 
 ROOT = os.path.abspath(os.path.join(SPECPATH, "..", ".."))
@@ -61,7 +61,7 @@ exe = EXE(
     a.scripts,
     [],
     exclude_binaries=True,
-    name="TypingAcademy",
+    name="ChirTypeAcademy",
     debug=False,
     bootloader_ignore_signals=False,
     strip=False,
@@ -83,5 +83,5 @@ coll = COLLECT(
     strip=False,
     upx=False,
     upx_exclude=[],
-    name="TypingAcademy",
+    name="ChirTypeAcademy",
 )

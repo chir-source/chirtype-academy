@@ -225,7 +225,7 @@ class Database:
             # Corrupt / non-database file: report, never traceback.
             self.conn.close()
             raise DatabaseError(
-                f"Database file is damaged or not a Typing Academy "
+                f"Database file is damaged or not a ChirType Academy "
                 f"database ({exc}).") from exc
         if os.name != "nt":
             try:
@@ -250,7 +250,7 @@ class Database:
         if version > SCHEMA_VERSION:
             raise DatabaseError(
                 f"Database schema v{version} is newer than this app "
-                f"(v{SCHEMA_VERSION}). Please update Typing Academy."
+                f"(v{SCHEMA_VERSION}). Please update ChirType Academy."
             )
         if version == SCHEMA_VERSION:
             return

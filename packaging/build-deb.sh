@@ -1,5 +1,6 @@
 #!/bin/bash
-# Build the .deb for Linux Typing Academy.
+# Build the .deb for ChirType Academy (package id stays
+# linux-typing-academy so existing installs upgrade in place).
 # Usage: packaging/build-deb.sh [OUT_DIR]
 # Installs app under /usr/lib/linux-typing-academy, launcher
 # /usr/bin/typing-academy, desktop file, icons and docs.
@@ -32,7 +33,7 @@ find "$LIBDIR/vendor" -name "*.pyc" -delete
 # Launcher.
 cat > "$STAGE/usr/bin/typing-academy" <<'EOF'
 #!/bin/sh
-# Linux Typing Academy — installed launcher.
+# ChirType Academy — installed launcher.
 # Fixed PYTHONPATH only (never inherit the caller's) and -P so the
 # current directory cannot shadow app/PySide6 modules.
 PYTHONPATH=/usr/lib/linux-typing-academy/vendor:/usr/lib/linux-typing-academy
@@ -40,6 +41,7 @@ export PYTHONPATH
 exec /usr/bin/python3 -P -m app.main "$@"
 EOF
 chmod 755 "$STAGE/usr/bin/typing-academy"
+ln -sf typing-academy "$STAGE/usr/bin/chirtype-academy"
 
 # Desktop file and icons.
 if [ ! -f packaging/icons/256x256.png ]; then
@@ -68,7 +70,8 @@ Maintainer: Sathi Patra
 Depends: python3 (>= 3.11), libc6, libstdc++6, libgcc-s1, libxcb1, libxcb-render0, libxcb-shm0, zlib1g, libzstd1, libgssapi-krb5-2, libgl1, libglx-mesa0, libglvnd0, libegl1, libfontconfig1, libfreetype6, libglib2.0-0, libdbus-1-3, libx11-6, libx11-xcb1, libxau6, libxdmcp6, libxkbcommon0, libxkbcommon-x11-0, libpng16-16, libcap2, libxcb-cursor0, libxcb-icccm4, libxcb-image0, libxcb-keysyms1, libxcb-render-util0, libxcb-util1, libxcb-xkb1, libxcb-randr0, libxcb-shape0, libxcb-sync1, libxcb-xfixes0, libxcb-xinerama0
 Recommends: fonts-noto, fonts-noto-core
 Description: Professional offline typing tutor for English and Bengali
- Linux Typing Academy is a complete desktop typing tutor: structured
+ ChirType Academy (formerly Linux Typing Academy) is a free,
+ offline English and Bengali typing tutor: structured
  5-level English curriculum and Bengali course, real-time practice with
  a finger-guided virtual keyboard, timed tests, adaptive accuracy
  training, statistics with charts and CSV/PDF reports, typing games,
@@ -92,8 +95,9 @@ chmod 755 "$STAGE/DEBIAN/postinst"
 find "$STAGE" -type d -exec chmod 755 {} +
 find "$STAGE" -type f -exec chmod 644 {} +
 chmod 755 "$STAGE/usr/bin/typing-academy" "$STAGE/DEBIAN/postinst"
+ln -sf typing-academy "$STAGE/usr/bin/chirtype-academy"
 
 mkdir -p "$OUT_DIR"
-DEB="$OUT_DIR/linux-typing-academy_${VERSION}_amd64.deb"
+DEB="$OUT_DIR/ChirType-Academy-${VERSION}-Linux-amd64.deb"
 dpkg-deb --build --root-owner-group "$STAGE" "$DEB"
 echo "Built $DEB ($(du -h "$DEB" | cut -f1))"

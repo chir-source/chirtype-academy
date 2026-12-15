@@ -1,14 +1,14 @@
-; Inno Setup script: Typing Academy for Windows (per-user install,
+; Inno Setup script: ChirType Academy — English & Bengali Typing Tutor (Windows) (per-user install,
 ; no administrator rights needed). Build on Windows after PyInstaller:
 ;   iscc /DMyAppVersion=0.4.0 packaging\windows\typing-academy.iss
-; Data lives in %LOCALAPPDATA%\TypingAcademy and is NOT touched by
+; Data lives in %LOCALAPPDATA%\ChirTypeAcademy and is NOT touched by
 ; install, upgrade or uninstall.
 
 #ifndef MyAppVersion
   #define MyAppVersion "0.4.0"
 #endif
-#define MyAppName "Typing Academy"
-#define MyAppExeName "TypingAcademy.exe"
+#define MyAppName "ChirType Academy"
+#define MyAppExeName "ChirTypeAcademy.exe"
 #define MyAppPublisher "Sathi Patra"
 
 [Setup]
@@ -17,12 +17,12 @@ AppName={#MyAppName}
 AppVersion={#MyAppVersion}
 AppVerName={#MyAppName} {#MyAppVersion}
 AppPublisher={#MyAppPublisher}
-DefaultDirName={localappdata}\Programs\Typing Academy
+DefaultDirName={localappdata}\Programs\ChirType Academy
 DefaultGroupName={#MyAppName}
 DisableProgramGroupPage=yes
 PrivilegesRequired=lowest
 OutputDir=..\..\dist-windows
-OutputBaseFilename=Typing-Academy-{#MyAppVersion}-windows-x64-setup
+OutputBaseFilename=ChirType-Academy-{#MyAppVersion}-Windows-Setup
 SetupIconFile=typing-academy.ico
 UninstallDisplayIcon={app}\{#MyAppExeName}
 UninstallDisplayName={#MyAppName}
@@ -34,7 +34,7 @@ ArchitecturesAllowed=x64compatible
 ArchitecturesInstallIn64BitMode=x64compatible
 VersionInfoVersion={#MyAppVersion}
 VersionInfoProductName={#MyAppName}
-VersionInfoDescription=Typing Academy setup
+VersionInfoDescription=ChirType Academy — English & Bengali Typing Tutor setup
 VersionInfoCopyright=Copyright (c) 2026 Sathi Patra. MIT Licence.
 CloseApplications=yes
 RestartApplications=no
@@ -46,7 +46,7 @@ Name: "english"; MessagesFile: "compiler:Default.isl"
 Name: "desktopicon"; Description: "Create a desktop shortcut"; GroupDescription: "Additional shortcuts:"; Flags: unchecked
 
 [Files]
-Source: "..\..\dist\TypingAcademy\*"; DestDir: "{app}"; Flags: ignoreversion recursesubdirs createallsubdirs
+Source: "..\..\dist\ChirTypeAcademy\*"; DestDir: "{app}"; Flags: ignoreversion recursesubdirs createallsubdirs
 
 [Icons]
 Name: "{autoprograms}\{#MyAppName}"; Filename: "{app}\{#MyAppExeName}"; WorkingDir: "{app}"

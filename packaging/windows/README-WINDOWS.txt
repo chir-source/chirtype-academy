@@ -1,5 +1,5 @@
-Typing Academy for Windows
-==========================
+ChirType Academy — English & Bengali Typing Tutor (Windows)
+============================================================
 
 A professional, fully offline typing tutor: structured English and
 Bengali courses, a day-by-day 30-60 day schedule, six colour themes,
@@ -8,9 +8,9 @@ custom practice. No account, no cloud, no ads, no telemetry.
 
 Install (setup .exe)
 --------------------
-Run Typing-Academy-<version>-windows-x64-setup.exe. It installs for
+Run ChirType-Academy-<version>-Windows-Setup.exe. It installs for
 your user account only (no administrator password needed) into
-%LOCALAPPDATA%\Programs\Typing Academy, adds a Start Menu shortcut,
+%LOCALAPPDATA%\Programs\ChirType Academy, adds a Start Menu shortcut,
 and can add a desktop shortcut. Installing a newer version over an
 older one upgrades in place and keeps all your data.
 
@@ -22,11 +22,11 @@ SHA256SUMS on the GitHub release page.
 Portable (.zip)
 ---------------
 Unzip anywhere (for example your Desktop or a USB drive) and run
-TypingAcademy.exe inside the folder. Nothing is installed.
+ChirTypeAcademy.exe inside the folder. Nothing is installed.
 
 Your data
 ---------
-Profiles and progress live in %LOCALAPPDATA%\TypingAcademy
+Profiles and progress live in %LOCALAPPDATA%\ChirTypeAcademy
 (typing-academy.db). Upgrading or uninstalling does not delete this
 folder; delete it yourself only if you want your data gone. Use
 Settings -> Back up data before moving to another computer, and
@@ -45,3 +45,6 @@ Licence: MIT (see LICENSE). Bundled PySide6/Qt under LGPL-3.0;
 the Qt libraries in the _internal folder can be replaced with your
 own build. Installer built with Inno Setup; app packaged with
 PyInstaller (see README.md in this folder / the GitHub repository).
+
+ChirType Academy was formerly called Linux Typing Academy (renamed
+in 0.4.0 when the Windows edition arrived).
