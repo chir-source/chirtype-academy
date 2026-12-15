@@ -1,11 +1,11 @@
 # Linux Typing Academy — User Manual
 
-Version 0.1.3 · For Linux Mint 22+ (Cinnamon, x86_64)
+Version 0.2.0 · For Linux Mint 22+ (Cinnamon, x86_64)
 
 ## Install
 
 ```bash
-sudo apt install ./linux-typing-academy_0.1.3_amd64.deb
+sudo apt install ./linux-typing-academy_0.2.0_amd64.deb
 typing-academy
 ```
 
@@ -22,25 +22,34 @@ this computer. No account or internet is needed, ever.
 ## The modules
 
 - **Dashboard** — practice time, current/best speed, accuracy, words
-  typed, lessons, level, daily streak, weekly chart, recent results
-  and a recommendation based on your real history.
-- **Learn to Type** — the structured course. English: 5 levels,
+  typed, lessons, level, daily streak, weekly chart, recent results,
+  today's plan summary and a recommendation from your real history.
+- **Learn to Type** — **My Plan** at the top: today's personalised
+  plan (weak-key drill with reasons, next lesson, accuracy work or a
+  check-up test), each item one click to start, ticked off as you
+  complete it. Below it, the structured course. English: 5 levels,
   40 lessons (home row → professional transcription). Bengali:
   4 levels, 24 lessons. A lesson is *mastered* (★) at ≥95% accuracy
-  at level speed; any lesson may be practised at any time.
+  at level speed; any lesson may be practised at any time. Lesson
+  exercises adapt: your weak keys appear more often, using only keys
+  taught so far. The **Finger guide** button opens the animated
+  finger-key mapping guide (Play/Pause/Step, speed, click any key).
+  If animation bothers you, enable *Reduce motion* in Settings.
 - **Typing Practice** — free practice: language, category, length and
   optional time limit, with live WPM/accuracy and finger guidance.
 - **Typing Tests** — 15 seconds to 10 minutes; common words, random
   words, sentences, paragraphs, numbers, punctuation or mixed.
   Detailed results and personal records per duration/category.
 - **Accuracy Training** — analyses your actual mistakes, names your
-  weakest keys and fingers, and builds targeted drills.
+  weakest keys and fingers, builds targeted drills, and can colour
+  the keyboard as a weak-key heatmap.
 - **Typing Games** — Word Falling, Word Challenge, Time Attack,
   Accuracy Challenge, Key Master, Sentence Challenge.
 - **Custom Practice** — paste your own text, import a TXT file, save
   favourite passages and custom lessons.
 - **Statistics** — speed/accuracy/practice charts, error and finger
-  analysis, improvement percentage, CSV and PDF export.
+  analysis, weak-key heatmap keyboard, improvement percentage,
+  CSV and PDF export.
 - **User Profiles** — create, switch, rename, set default, delete.
 - **Settings** — theme, font size, language, keyboard layouts, sound,
   cursor style, headline speed, test defaults, backup/restore/reset.

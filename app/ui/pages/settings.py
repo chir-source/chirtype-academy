@@ -79,6 +79,10 @@ class SettingsPage(QWidget):
         self._sound = QCheckBox("Key sounds during practice")
         form.addRow("Sound", self._sound)
 
+        self._reduce_motion = QCheckBox(
+            "Reduce motion (finger guide steps without pulsing)")
+        form.addRow("Animation", self._reduce_motion)
+
         self._cursor = QComboBox()
         self._cursor.addItem("Block", "block")
         self._cursor.addItem("Underline", "underline")
@@ -132,6 +136,8 @@ class SettingsPage(QWidget):
         self._layout_bn.currentIndexChanged.connect(
             lambda _i: self._save("layout_bn", self._layout_bn.currentData()))
         self._sound.toggled.connect(lambda v: self._save("sound_on", bool(v)))
+        self._reduce_motion.toggled.connect(
+            lambda v: self._save("reduce_motion", bool(v)))
         self._cursor.currentIndexChanged.connect(
             lambda _i: self._save("cursor_style", self._cursor.currentData()))
         self._headline.currentIndexChanged.connect(
@@ -162,6 +168,8 @@ class SettingsPage(QWidget):
             self._layout_bn.setCurrentIndex(
                 max(self._layout_bn.findData(values["layout_bn"]), 0))
             self._sound.setChecked(bool(values["sound_on"]))
+            self._reduce_motion.setChecked(
+                bool(values.get("reduce_motion", False)))
             self._cursor.setCurrentIndex(
                 max(self._cursor.findData(values["cursor_style"]), 0))
             self._headline.setCurrentIndex(

@@ -130,3 +130,46 @@ def weak_key_drill(weak_units: list[str], language: str = "en",
         else:
             out.append("".join(rng.choice(weak) for _ in range(rng.randint(3, 5))))
     return " ".join(out)
+
+
+def personalised_text(allowed_keys, weak_units, language: str = "en",
+                      word_count: int = 40,
+                      rng: random.Random | None = None) -> str:
+    """Practice text using ONLY taught keys, over-representing weak ones.
+
+    Real corpus words that fit the taught-key set are preferred; when
+    too few exist (early lessons), letter groups over the taught keys
+    are generated with weak keys weighted ~3x. The taught-keys
+    constraint is absolute — a beginner is never asked for a key the
+    course has not introduced."""
+    rng = rng or random.Random()
+    allowed = {k for k in allowed_keys if k}
+    weak = [u for u in weak_units if u in allowed and u != " "]
+    letters = sorted(k for k in allowed if k != " ")
+    if not letters:
+        return words_text(language, word_count, rng)
+    fitting = [w for w in load_words(language)
+               if w and all(ch in allowed for ch in w)]
+    weak_words = [w for w in fitting if any(u in w for u in weak)]
+    weighted = letters + weak * 3   # weak keys drawn ~3x as often
+    out: list[str] = []
+
+    def pick(pool):
+        # Avoid repeating the same word back-to-back (early lessons
+        # have few fitting words, e.g. only "as"/"add" for a s d f).
+        for _ in range(6):
+            word = rng.choice(pool)
+            if not out or word != out[-1]:
+                return word
+        return word
+
+    while len(out) < word_count:
+        roll = rng.random()
+        if weak_words and len(fitting) >= 8 and roll < 0.55:
+            out.append(pick(weak_words))
+        elif fitting and len(fitting) >= 8 and roll < 0.75:
+            out.append(pick(fitting))
+        else:
+            size = rng.randint(3, 5)
+            out.append("".join(rng.choice(weighted) for _ in range(size)))
+    return " ".join(out)

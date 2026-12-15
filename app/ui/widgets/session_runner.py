@@ -17,8 +17,8 @@ from __future__ import annotations
 
 from PySide6.QtCore import Qt, QTimer, Signal
 from PySide6.QtWidgets import (
-    QGridLayout, QHBoxLayout, QLabel, QPushButton, QStackedWidget,
-    QVBoxLayout, QWidget,
+    QFrame, QGridLayout, QHBoxLayout, QLabel, QPushButton, QScrollArea,
+    QStackedWidget, QVBoxLayout, QWidget,
 )
 
 from app.engine.session import SessionResult, TypingSession
@@ -35,6 +35,7 @@ class SessionRunner(QWidget):
     retry_requested = Signal()      # "Try again" on the result panel
     setup_requested = Signal()      # "Change settings" on result panel
     continue_requested = Signal()   # e.g. "Next exercise" (Lessons)
+    state_changed = Signal(str)     # idle | running | finished
 
     def __init__(self, sound: SoundPlayer, parent=None):
         super().__init__(parent)
@@ -115,45 +116,67 @@ class SessionRunner(QWidget):
 
     # -- result panel ----------------------------------------------------
     def _build_result_panel(self) -> QWidget:
+        """Compact, responsive result panel.
+
+        User-reported on Mint (Learn page, narrow right pane): the old
+        4-column caption/value grid overlapped and clipped when the
+        pane was ~600 px wide and the panel height was squeezed.
+        Now: stat blocks (value over caption) in a 2-column grid
+        inside a scroll area, smaller headline, short captions — it
+        can scroll instead of ever overlapping."""
+        scroll = QScrollArea()
+        scroll.setWidgetResizable(True)
+        scroll.setFrameShape(QFrame.Shape.NoFrame)
+        scroll.setAccessibleName("Session result")
         panel = QWidget()
-        panel.setAccessibleName("Session result")
+        scroll.setWidget(panel)
         box = QVBoxLayout(panel)
-        box.setContentsMargins(28, 20, 28, 20)
-        box.setSpacing(10)
+        box.setContentsMargins(18, 12, 18, 12)
+        box.setSpacing(8)
         box.addStretch(1)
 
         self._result_title = QLabel("Finished")
         self._result_title.setAlignment(Qt.AlignmentFlag.AlignCenter)
+        self._result_title.setWordWrap(True)
         self._result_title.setStyleSheet(
-            "font-size: 26pt; font-weight: 700;")
+            "font-size: 20pt; font-weight: 700;")
         box.addWidget(self._result_title)
 
         self._result_headline = QLabel("")
         self._result_headline.setAlignment(Qt.AlignmentFlag.AlignCenter)
         self._result_headline.setStyleSheet(
-            "font-size: 40pt; font-weight: 800;")
+            "font-size: 32pt; font-weight: 800;")
         box.addWidget(self._result_headline)
 
         grid = QGridLayout()
-        grid.setHorizontalSpacing(36)
-        grid.setVerticalSpacing(6)
+        grid.setHorizontalSpacing(28)
+        grid.setVerticalSpacing(10)
         self._result_cells: dict[str, QLabel] = {}
         rows = [("gross", "Gross WPM"), ("accuracy", "Accuracy"),
-                ("cpm", "Correct characters/min"),
-                ("errors", "Errors"), ("backspaces", "Backspaces"),
-                ("time", "Time"), ("keystrokes", "Keystrokes")]
+                ("cpm", "Correct chars/min"), ("errors", "Errors"),
+                ("backspaces", "Backspaces"), ("time", "Time"),
+                ("keystrokes", "Keystrokes (correct/total)")]
         for i, (key, caption) in enumerate(rows):
+            cell = QWidget()
+            cell_box = QVBoxLayout(cell)
+            cell_box.setContentsMargins(0, 0, 0, 0)
+            cell_box.setSpacing(0)
+            value = QLabel("")
+            value.setAlignment(Qt.AlignmentFlag.AlignCenter)
+            value.setStyleSheet("font-size: 15pt; font-weight: 700;")
             cap = QLabel(caption)
             cap.setObjectName("muted")
-            cap.setAlignment(Qt.AlignmentFlag.AlignRight)
-            value = QLabel("")
-            value.setStyleSheet("font-size: 14pt; font-weight: 700;")
-            grid.addWidget(cap, i // 2, (i % 2) * 2)
-            grid.addWidget(value, i // 2, (i % 2) * 2 + 1)
+            cap.setAlignment(Qt.AlignmentFlag.AlignCenter)
+            cap.setWordWrap(True)
+            cell_box.addWidget(value)
+            cell_box.addWidget(cap)
+            grid.addWidget(cell, i // 2, i % 2)
             self._result_cells[key] = value
+        grid.setColumnStretch(0, 1)
+        grid.setColumnStretch(1, 1)
         grid_wrap = QHBoxLayout()
         grid_wrap.addStretch(1)
-        grid_wrap.addLayout(grid)
+        grid_wrap.addLayout(grid, 4)
         grid_wrap.addStretch(1)
         box.addLayout(grid_wrap)
 
@@ -161,7 +184,7 @@ class SessionRunner(QWidget):
         self._result_note.setAlignment(Qt.AlignmentFlag.AlignCenter)
         self._result_note.setWordWrap(True)
         self._result_note.setStyleSheet(
-            "font-size: 13pt; font-weight: 700;")
+            "font-size: 12pt; font-weight: 700;")
         box.addWidget(self._result_note)
 
         hint = QLabel("Enter — try again · Esc — change settings")
@@ -169,7 +192,7 @@ class SessionRunner(QWidget):
         hint.setAlignment(Qt.AlignmentFlag.AlignCenter)
         box.addWidget(hint)
         box.addStretch(1)
-        return panel
+        return scroll
 
     # -- state ---------------------------------------------------------
     @property
@@ -186,9 +209,12 @@ class SessionRunner(QWidget):
         self._stack.setCurrentWidget(
             self.result_panel if finished else self.view)
         self._stats_widget.setVisible(not finished)
-        self.keyboard.setVisible(not finished)
+        # Keyboard + session buttons only while typing: idle pages
+        # (e.g. Learn with My Plan) get the height back, and there
+        # are no dead-looking controls before a session starts.
+        self.keyboard.setVisible(running)
         for btn in (self._pause_btn, self._restart_btn, self._stop_btn):
-            btn.setVisible(not finished)
+            btn.setVisible(running)
             btn.setEnabled(running)
         self._try_again_btn.setVisible(finished)
         self._setup_btn.setVisible(finished)
@@ -200,6 +226,7 @@ class SessionRunner(QWidget):
             self.keyboard.set_next_char(None)
             self._finger.setText("")
             self._remaining.setText("")
+        self.state_changed.emit(self._state)
 
     def set_continue_label(self, label: str | None) -> None:
         """Show/hide the Continue button (e.g. Lessons next exercise)."""
@@ -410,8 +437,7 @@ class SessionRunner(QWidget):
         cells["backspaces"].setText(str(result.backspaces))
         cells["time"].setText(format_duration(result.elapsed_s))
         cells["keystrokes"].setText(
-            f"{result.correct_keystrokes} correct / "
-            f"{result.total_keystrokes} total")
+            f"{result.correct_keystrokes} / {result.total_keystrokes}")
         if not completed:
             self._result_note.setText(
                 "Stopped early — saved as practice time; "

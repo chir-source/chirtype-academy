@@ -1,10 +1,10 @@
 # Linux Typing Academy — Development Status
 
-Last updated: 2026-12-15 (v0.1.3 — session finish-state fix)
+Last updated: 2026-12-15 (v0.2.0 — personalised plan + finger guide)
 
 ## Current state
 
-**Complete application, version 0.1.3.** Built phase by phase
+**Complete application, version 0.2.0.** Built phase by phase
 (1–10) in one continuous development run after the user approved the
 architecture and asked for only the final outcome.
 
@@ -178,3 +178,54 @@ suite 93 -> 101 passed. Screenshot:
 docs/screenshots/test-result-state.png. All formats rebuilt as
 0.1.3; GitHub release draft retargeted to v0.1.3. Not yet
 re-tested on the user's Mint PC; real IME behaviour still untested.
+
+## Personalised learning + finger guide (2026-12-15, v0.2.0)
+
+Third real-hardware report (Mint screenshot, Learn page, Exercise
+complete 9 net WPM): result stats grid overlapped/clipped in the
+narrow right pane and the big "Start exercise 2" button showed above
+the result panel duplicating Try again/Next/Change settings. User
+also asked for personalised learning focused on difficult keys, a
+clear finger-key mapping guide with animation, and other improvements
+at our choice.
+
+Fixes/features:
+- Result panel rebuilt: stat blocks (value over caption) in a
+  2-column grid inside a scroll area, smaller headline, short
+  captions — scrolls instead of overlapping at any pane width.
+  SessionRunner emits state_changed; Learn hides Start button,
+  objectives and plan card while running/finished (single action
+  row). Keyboard/session buttons only show while typing. Lesson
+  list items have full-title tooltips.
+- My Plan (engine/plan.py, pure + explainable): daily plan from weak
+  keys/fingers, lesson statuses, recent accuracy and today's
+  sessions — weak-key drill with error-rate/finger reasons, next
+  lesson (mastery-aware), accuracy drill vs 60 s test by difficulty
+  (accuracy-first <90%, speed push >=97%). One-click start on Learn,
+  summary + Open-my-plan on Dashboard, completion ticked from real
+  sessions recorded today (plan categories). New user: honest
+  starter plan (guide, lesson 1, home-row drill).
+- Adaptive text: personalised_text() over-uses weak keys inside real
+  words/groups using ONLY taught keys; used by plan drills and
+  blended into lesson exercises when weak keys are in the lesson's
+  allowed set.
+- Weak-key trend: schema v3 key_daily_stats (migration with
+  pre-migration backup; reset/backup updated), trend = last 7 days
+  vs prior 7, shown on Learn plan card when evidence suffices.
+- Finger guide dialog: colour legend for all fingers, home-row/F-J
+  anchor explanation, finger names on keys (toggle), click any key
+  to inspect its finger + all that finger's keys, animated sequences
+  (home row / reach / word / both hands) pulsing keys in finger
+  colour with Play/Pause/Stop/Step-back/Step and speed control;
+  engine/finger_guide.py state machine is unit-tested. Reduce-motion
+  setting disables pulsing. Bengali Probhat shown; phonetic
+  best-effort note kept.
+- Weak-key heatmap keyboard in Statistics and as an Accuracy
+  Training toggle (red wash by error rate).
+- Tests: 10 new (tests/test_personalised.py); suite 101 -> 111.
+  Screenshots: my-plan-dark, learn-result-fixed,
+  finger-guide-animation, statistics-heatmap, dashboard-plan
+  (seeded throwaway DB, visually inspected; plan-card overflow and
+  guide-control overflow found and fixed).
+- All formats rebuilt as 0.2.0. Not yet re-tested on the user's Mint
+  PC; real IBus/OpenBangla IME behaviour still untested.

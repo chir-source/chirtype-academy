@@ -9,3 +9,7 @@ packaging/vendor/
 packaging/deb-root/
 *.deb
 *.AppImage
+packaging/AppDir/
+packaging/portable-root/
+*.AppImage
+*.tar.gz

@@ -18,7 +18,7 @@ from pathlib import Path
 
 log = logging.getLogger(__name__)
 
-SCHEMA_VERSION = 2
+SCHEMA_VERSION = 3
 
 _SCHEMA_V1 = """
 CREATE TABLE profiles (
@@ -142,8 +142,22 @@ ALTER TABLE sessions ADD COLUMN correct_keystrokes INTEGER NOT NULL DEFAULT 0;
 UPDATE sessions SET correct_keystrokes = correct_units;
 """
 
+# v3: daily per-key aggregates so weak-key improvement can be shown
+# as a trend (last 7 days vs the 7 before), not just a lifetime rate.
+_SCHEMA_V3 = """
+CREATE TABLE key_daily_stats (
+    profile_id INTEGER NOT NULL REFERENCES profiles(id) ON DELETE CASCADE,
+    language   TEXT NOT NULL CHECK (language IN ('en','bn')),
+    unit       TEXT NOT NULL,
+    day        TEXT NOT NULL,
+    attempts   INTEGER NOT NULL DEFAULT 0,
+    errors     INTEGER NOT NULL DEFAULT 0,
+    PRIMARY KEY (profile_id, language, unit, day)
+);
+"""
+
 # version -> SQL script that upgrades version-1 to version
-MIGRATIONS: dict[int, str] = {1: _SCHEMA_V1, 2: _SCHEMA_V2}
+MIGRATIONS: dict[int, str] = {1: _SCHEMA_V1, 2: _SCHEMA_V2, 3: _SCHEMA_V3}
 
 
 class DatabaseError(RuntimeError):

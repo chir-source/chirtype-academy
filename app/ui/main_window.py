@@ -89,7 +89,9 @@ class MainWindow(QMainWindow):
         sidebar_layout.addWidget(self._sidebar, 1)
         root.addWidget(sidebar_box)
 
-        self.dashboard = DashboardPage(self.stats)
+        self.dashboard = DashboardPage(
+            self.stats, ctx=ctx,
+            on_open_plan=lambda: self._sidebar.setCurrentRow(1))
         self.learn_page = LearnPage(ctx)
         self.practice_page = PracticePage(ctx)
         self.tests_page = TestsPage(ctx)

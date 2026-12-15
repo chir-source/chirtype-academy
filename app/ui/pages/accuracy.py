@@ -5,7 +5,8 @@ from __future__ import annotations
 import random
 
 from PySide6.QtWidgets import (
-    QComboBox, QHBoxLayout, QLabel, QPushButton, QVBoxLayout, QWidget,
+    QCheckBox, QComboBox, QHBoxLayout, QLabel, QPushButton, QVBoxLayout,
+    QWidget,
 )
 
 from app.data.repositories import StatisticsQueries
@@ -59,6 +60,12 @@ class AccuracyPage(QWidget):
                 controls.addWidget(QLabel(label))
             controls.addWidget(widget)
         controls.addWidget(self._start)
+        self._heatmap = QCheckBox("Weak-key heatmap")
+        self._heatmap.setToolTip(
+            "Colour the keyboard by your error rate per key")
+        controls.addWidget(self._heatmap)
+        self._guide_btn = QPushButton("⌨ Finger guide")
+        controls.addWidget(self._guide_btn)
         controls.addStretch(1)
         layout.addLayout(controls)
 
@@ -66,6 +73,8 @@ class AccuracyPage(QWidget):
         layout.addWidget(self.runner, 1)
 
         self._start.clicked.connect(self.start_drill)
+        self._heatmap.toggled.connect(lambda _v: self._apply_heatmap())
+        self._guide_btn.clicked.connect(self._open_guide)
         self._language.currentIndexChanged.connect(lambda _i: self.refresh())
         self.runner.finished.connect(lambda r: self._record(r))
         self.runner.abandoned.connect(lambda r: self._record(r))
@@ -103,6 +112,26 @@ class AccuracyPage(QWidget):
                 f"{f.name} ({f.error_rate * 100:.0f}% errors)"
                 for f in fingers[:3]))
         self._analysis.setText(" · ".join(parts))
+        self._apply_heatmap()
+
+    def _apply_heatmap(self) -> None:
+        if not self._heatmap.isChecked():
+            self.runner.keyboard.set_heatmap(None)
+            return
+        language = self._language.currentData()
+        rows = StatisticsQueries(self.ctx.db).key_stat_rows(
+            self.ctx.profile_id(), language)
+        rates = {r["unit"]: r["errors"] / r["attempts"]
+                 for r in rows if r["attempts"] >= 5 and r["errors"]}
+        self.runner.keyboard.set_heatmap(rates)
+
+    def _open_guide(self) -> None:
+        from app.ui.widgets.finger_guide import FingerGuideDialog
+        language = self._language.currentData()
+        FingerGuideDialog(
+            self.ctx.palette(), layout=self.ctx.layout_for(language),
+            reduce_motion=bool(self.ctx.setting("reduce_motion")),
+            parent=self).exec()
 
     def start_drill(self) -> None:
         language = self._language.currentData()
@@ -124,6 +153,7 @@ class AccuracyPage(QWidget):
         self._session_ctx = (self.ctx.profile_id(), language,
                              dict(MODES)[mode])
         self.runner.set_palette(self.ctx.palette())
+        self._apply_heatmap()
         self.runner.start(text, self.ctx.layout_for(language),
                           cursor_style=str(self.ctx.setting("cursor_style")),
                           headline=str(self.ctx.setting("headline_wpm")),

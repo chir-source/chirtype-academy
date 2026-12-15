@@ -161,7 +161,8 @@ def reset_progress(db: Database, profile_id: int,
     """Clear a profile's progress; keep profile and settings."""
     with db.conn:
         for table in ("sessions", "key_stats", "finger_stats",
-                      "lesson_progress", "daily_stats", "personal_records"):
+                      "key_daily_stats", "lesson_progress",
+                      "daily_stats", "personal_records"):
             db.conn.execute(f"DELETE FROM {table} WHERE profile_id=?", (profile_id,))
         if include_custom_texts:
             db.conn.execute(

@@ -156,7 +156,7 @@ def _validated_setting(key: str, value):
     if key == "test_duration":
         return value if isinstance(value, int) and not isinstance(value, bool) \
             and value in (15, 30, 60, 120, 180, 300, 600) else None
-    if key == "sound_on":
+    if key in ("sound_on", "reduce_motion"):
         return value if isinstance(value, bool) else None
     return None
 
@@ -456,6 +456,15 @@ def record_session(db: Database, profile_id: int, *, kind: str, language: str,
                 (profile_id, language, unit, stat.attempts, stat.errors,
                  stat.latency_ema_ms, started_at),
             )
+            db.conn.execute(
+                "INSERT INTO key_daily_stats (profile_id, language, unit,"
+                " day, attempts, errors) VALUES (?,?,?,?,?,?)"
+                " ON CONFLICT(profile_id, language, unit, day) DO UPDATE SET"
+                " attempts=attempts+excluded.attempts,"
+                " errors=errors+excluded.errors",
+                (profile_id, language, unit, local_day.isoformat(),
+                 stat.attempts, stat.errors),
+            )
             finger = finger_for_char(unit, layout)
             if finger is not None:
                 agg = finger_totals.setdefault(finger, [0, 0, 0.0, 0])
@@ -588,6 +597,45 @@ class StatisticsQueries:
             " WHERE profile_id=? AND language=? AND errors>0"
             " ORDER BY errors DESC LIMIT ?",
             (profile_id, language, limit)).fetchall()
+
+    def key_daily_rows(self, profile_id: int, language: str,
+                       days: int = 14, today: date | None = None):
+        today = today or date.today()
+        start = today - timedelta(days=days - 1)
+        return self.db.conn.execute(
+            "SELECT unit, day, attempts, errors FROM key_daily_stats"
+            " WHERE profile_id=? AND language=? AND day>=?",
+            (profile_id, language, start.isoformat())).fetchall()
+
+    def sessions_today(self, profile_id: int, today: date | None = None):
+        """Sessions whose local day is today (started_at is UTC ISO;
+        convert per-row). Returns list of dicts kind/category/lesson_id."""
+        today = today or date.today()
+        rows = self.db.conn.execute(
+            "SELECT kind, category, lesson_id, started_at, accuracy,"
+            " net_wpm, completed FROM sessions WHERE profile_id=?"
+            " ORDER BY started_at DESC, id DESC LIMIT 200",
+            (profile_id,)).fetchall()
+        out = []
+        for r in rows:
+            try:
+                when = datetime.fromisoformat(r["started_at"]).astimezone()
+            except ValueError:
+                continue
+            if when.date() == today:
+                out.append({k: r[k] for k in r.keys()})
+        return out
+
+    def recent_accuracy(self, profile_id: int, language: str,
+                        limit: int = 5) -> float | None:
+        rows = self.db.conn.execute(
+            "SELECT accuracy FROM sessions WHERE profile_id=?"
+            " AND language=? AND completed=1 AND total_units>=20"
+            " ORDER BY started_at DESC, id DESC LIMIT ?",
+            (profile_id, language, limit)).fetchall()
+        if not rows:
+            return None
+        return sum(r["accuracy"] for r in rows) / len(rows)
 
     def records(self, profile_id: int):
         return self.db.conn.execute(

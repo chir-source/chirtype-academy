@@ -16,7 +16,7 @@ def tables(db):
 
 
 def test_fresh_database_creates_schema_v1(db):
-    assert db.schema_version == SCHEMA_VERSION == 2
+    assert db.schema_version == SCHEMA_VERSION == 3
     assert EXPECTED_TABLES <= tables(db)
     # Diagnostic keystroke log must not exist until explicitly enabled.
     assert "keystroke_log" not in tables(db)
@@ -35,7 +35,7 @@ def test_reopen_keeps_data_and_version(tmp_path):
     db.conn.commit()
     db.close()
     db2 = Database(path)
-    assert db2.schema_version == 2
+    assert db2.schema_version == 3
     assert db2.conn.execute("SELECT name FROM profiles").fetchone()[0] == "Asha"
     db2.close()
 
@@ -48,7 +48,7 @@ def test_migration_from_empty_v0_file(tmp_path):
     conn.commit()
     conn.close()
     db = Database(path)
-    assert db.schema_version == 2
+    assert db.schema_version == 3
     assert EXPECTED_TABLES <= tables(db)
     db.close()
 

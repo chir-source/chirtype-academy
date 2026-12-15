@@ -30,6 +30,7 @@ SETTING_DEFAULTS: dict[str, object] = {
     "headline_wpm": "net",    # "net" | "gross"
     "language": "en",         # preferred training language
     "test_duration": 60,      # default test duration, seconds
+    "reduce_motion": False,   # finger-guide animation: no pulsing
 }
 
 

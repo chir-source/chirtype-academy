@@ -5,8 +5,8 @@ from __future__ import annotations
 from datetime import datetime
 
 from PySide6.QtWidgets import (
-    QFrame, QGridLayout, QLabel, QListWidget, QListWidgetItem,
-    QScrollArea, QVBoxLayout, QWidget,
+    QFrame, QGridLayout, QHBoxLayout, QLabel, QListWidget, QListWidgetItem,
+    QPushButton, QScrollArea, QVBoxLayout, QWidget,
 )
 
 from app.data.repositories import DashboardSummary, StatsRepository
@@ -33,9 +33,12 @@ def _card(parent_layout, row, col, label) -> StatCard:
 
 
 class DashboardPage(QWidget):
-    def __init__(self, stats: StatsRepository, parent=None):
+    def __init__(self, stats: StatsRepository, ctx=None,
+                 on_open_plan=None, parent=None):
         super().__init__(parent)
         self._stats = stats
+        self._ctx = ctx
+        self._on_open_plan = on_open_plan
         self._profile_id: int | None = None
         self._profile_name = ""
         self._palette: Palette | None = None
@@ -86,6 +89,29 @@ class DashboardPage(QWidget):
         weekly_layout.addWidget(self._weekly_hint)
         weekly_layout.addWidget(self._chart)
         layout.addWidget(weekly_card)
+
+        # Today's personalised plan (summary; full plan in Learn)
+        plan_card = QFrame()
+        plan_card.setObjectName("card")
+        plan_layout = QVBoxLayout(plan_card)
+        plan_layout.setContentsMargins(18, 14, 18, 14)
+        plan_title_row = QHBoxLayout()
+        plan_title = QLabel("My Plan — today")
+        plan_title.setObjectName("sectionTitle")
+        plan_title_row.addWidget(plan_title)
+        plan_title_row.addStretch(1)
+        self._open_plan_btn = QPushButton("Open my plan")
+        self._open_plan_btn.setObjectName("primary")
+        plan_title_row.addWidget(self._open_plan_btn)
+        plan_layout.addLayout(plan_title_row)
+        self._plan_summary = QLabel("")
+        self._plan_summary.setWordWrap(True)
+        plan_layout.addWidget(self._plan_summary)
+        layout.addWidget(plan_card)
+        if on_open_plan is not None:
+            self._open_plan_btn.clicked.connect(on_open_plan)
+        else:
+            self._open_plan_btn.setVisible(False)
 
         # Recommendation
         rec_card = QFrame()
@@ -176,6 +202,18 @@ class DashboardPage(QWidget):
         else:
             self._weekly_hint.setText("No practice recorded in the last two weeks yet.")
         self._recommendation.setText(s.recommendation)
+        if self._ctx is not None:
+            from app.ui.plan_service import plan_for
+            language = str(self._ctx.setting("language") or "en")
+            plan = plan_for(self._ctx, language)
+            lines = [plan.focus]
+            for item in plan.items:
+                mark = "✓" if item.done_today else "○"
+                lines.append(f"{mark} {item.title} · {item.minutes} min")
+            lines.append(
+                f"{plan.done_count}/{len(plan.items)} done · "
+                f"about {plan.total_minutes} minutes total.")
+            self._plan_summary.setText("\n".join(lines))
 
         self._recent.clear()
         if not s.recent_sessions:

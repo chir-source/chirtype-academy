@@ -1,5 +1,32 @@
 # Changelog
 
+## 0.2.0 — 2026-12-15
+
+- Fixed the result-panel display overlapping/clipping on the Learn
+  page (reported from a real Linux Mint PC with screenshot): stat
+  blocks in a responsive scrollable panel, and the duplicate
+  "Start exercise" button hides while a session/result is shown.
+- **My Plan — personalised daily learning.** A plan generated from
+  your own weak keys/fingers, lesson progress and recent accuracy:
+  weak-key drill first (with the reason and error rates), next
+  lesson (mastery-aware), then accuracy work or a check-up test
+  depending on difficulty (accuracy-first below 90%, speed push at
+  97%+). One-click start, estimated minutes, today's completion
+  tracked, summary card on the Dashboard. New users get an honest
+  starter plan. Lesson exercises and plan drills now over-use your
+  weak keys inside real words — using only keys the course has
+  taught so far. Weak-key improvement trend (this week vs last)
+  shown from new daily per-key statistics (schema v3, migrated
+  automatically with backup).
+- **Animated finger guide.** Colour legend for every finger, home-row
+  anchors (F/J bumps), click any key to see its finger and all its
+  keys, finger names on keys, and Play/Pause/Stop/Step animation
+  with speed control that pulses each key in its finger colour
+  while naming the finger. Reduce-motion setting in Settings.
+- Weak-key heatmap keyboard in Statistics and as a toggle in
+  Accuracy Training (red = more errors).
+- Suite 101 → 111 tests.
+
 ## 0.1.3 — 2026-12-15
 
 - Fixed the session finish state looking stuck (reported from a real

@@ -14,6 +14,7 @@ from app.reports.export import (
 )
 from app.ui.context import PageContext
 from app.ui.widgets.charts import CategoryBarChart, LineChart, WeeklyBarChart
+from app.ui.widgets.virtual_keyboard import VirtualKeyboard
 
 
 def _card(title: str):
@@ -95,6 +96,11 @@ class StatisticsPage(QWidget):
         box.addWidget(self._finger_chart)
         layout.addWidget(frame)
 
+        frame, box = _card("Weak-key heatmap (red = more errors)")
+        self._heatmap_kb = VirtualKeyboard()
+        box.addWidget(self._heatmap_kb)
+        layout.addWidget(frame)
+
         self._records = QLabel("")
         self._records.setWordWrap(True)
         layout.addWidget(self._records)
@@ -139,6 +145,13 @@ class StatisticsPage(QWidget):
             "Improvement percentage needs 20 completed tests in this language.")
         self._summary.setText(
             f"Practice in range: {total_min:.0f} minutes. {improvement_text}")
+
+        self._heatmap_kb.set_layout(self.ctx.layout_for(language))
+        self._heatmap_kb.set_palette(palette)
+        self._heatmap_kb.set_heatmap({
+            r["unit"]: r["errors"] / r["attempts"]
+            for r in queries.key_stat_rows(profile_id, language)
+            if r["attempts"] >= 5 and r["errors"]})
 
         records = queries.records(profile_id)
         if records:
