@@ -16,6 +16,7 @@ from app.data.backup import backup_database, is_valid_backup, reset_progress, re
 from app.data.db import Database
 from app.data.repositories import ProfileRepository, SettingsRepository
 from app.reports.export import export_sessions_csv
+from app.ui.shrink import shrink
 from app.ui.theme import THEME_OPTIONS, palette_for
 
 
@@ -46,8 +47,10 @@ class SettingsPage(QWidget):
         title.setObjectName("pageTitle")
         self._subtitle = QLabel("Settings are saved per profile, on this computer only.")
         self._subtitle.setObjectName("pageSubtitle")
-        layout.addWidget(title)
-        layout.addWidget(self._subtitle)
+        title.setWordWrap(True)
+        self._subtitle.setWordWrap(True)
+        layout.addWidget(shrink(title))
+        layout.addWidget(shrink(self._subtitle))
 
         form = QFormLayout()
         form.setSpacing(12)
@@ -73,7 +76,7 @@ class SettingsPage(QWidget):
         self._theme_description = QLabel("")
         self._theme_description.setObjectName("muted")
         self._theme_description.setWordWrap(True)
-        theme_box.addWidget(self._theme_description)
+        theme_box.addWidget(shrink(self._theme_description))
         form.addRow("Colour theme", theme_box)
 
         self._font_size = QSpinBox()
@@ -123,21 +126,26 @@ class SettingsPage(QWidget):
         for combo in (self._theme, self._language, self._layout_en,
                       self._layout_bn, self._cursor, self._headline,
                       self._test_duration):
-            combo.setMinimumContentsLength(14)
+            combo.setMinimumContentsLength(6)
+            shrink(combo)
             combo.setSizeAdjustPolicy(
                 QComboBox.SizeAdjustPolicy.AdjustToMinimumContentsLengthWithIcon)
+        for widget in (self._font_size, self._sound,
+                       self._reduce_motion):
+            shrink(widget)
         layout.addLayout(form)
 
         data_title = QLabel("Your data")
         data_title.setObjectName("sectionTitle")
-        layout.addWidget(data_title)
+        data_title.setWordWrap(True)
+        layout.addWidget(shrink(data_title))
         note = QLabel(
             "Everything is stored locally. Back up before moving to a new "
             "computer; restoring replaces the current database after "
             "validating the backup file.")
         note.setObjectName("muted")
         note.setWordWrap(True)
-        layout.addWidget(note)
+        layout.addWidget(shrink(note))
         # 2x2 grid: four buttons in one row overflowed narrow windows.
         buttons = QGridLayout()
         self._backup_btn = QPushButton("Back up data…")
@@ -147,7 +155,7 @@ class SettingsPage(QWidget):
         self._reset_btn.setObjectName("danger")
         for index, btn in enumerate((self._backup_btn, self._restore_btn,
                                      self._export_btn, self._reset_btn)):
-            buttons.addWidget(btn, index // 2, index % 2)
+            buttons.addWidget(shrink(btn), index // 2, index % 2)
         layout.addLayout(buttons)
         layout.addStretch(1)
 

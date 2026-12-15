@@ -16,8 +16,8 @@ from datetime import date
 from PySide6.QtCore import QDate, Qt
 from PySide6.QtWidgets import (
     QCheckBox, QComboBox, QDateEdit, QFrame, QGridLayout, QHBoxLayout, QLabel,
-    QMessageBox, QProgressBar, QPushButton, QScrollArea, QSpinBox,
-    QVBoxLayout, QWidget,
+    QMessageBox, QProgressBar, QPushButton, QScrollArea,
+    QSpinBox, QVBoxLayout, QWidget,
 )
 
 from app.data.schedule_repository import SchedulePlan, ScheduleRepository
@@ -25,6 +25,7 @@ from app.engine.schedule import (
     PHASES, ScheduleDay, day_status, schedule_progress,
 )
 from app.ui.context import PageContext
+from app.ui.shrink import shrink as _shrink
 
 _STATUS_LABEL = {
     "done": "✓ Done",
@@ -68,6 +69,8 @@ class SchedulePage(QWidget):
             "missed days wait for you as catch-up.")
         subtitle.setObjectName("pageSubtitle")
         subtitle.setWordWrap(True)
+        title.setWordWrap(True)
+        _shrink(title); _shrink(subtitle)
         layout.addWidget(title)
         layout.addWidget(subtitle)
 
@@ -114,11 +117,17 @@ class SchedulePage(QWidget):
                 ("Start", self._start_date),
                 ("Daily target", self._minutes))):
             row, col = divmod(index, 2)
-            controls.addWidget(QLabel(label), row, col * 2)
+            controls.addWidget(_shrink(QLabel(label)), row, col * 2)
             controls.addWidget(widget, row, col * 2 + 1)
         for widget in (self._length, self._language,
                        self._start_date, self._minutes):
             widget.setMinimumHeight(36)
+            _shrink(widget)
+            if isinstance(widget, QComboBox):
+                widget.setSizeAdjustPolicy(
+                    QComboBox.SizeAdjustPolicy
+                    .AdjustToMinimumContentsLengthWithIcon)
+                widget.setMinimumContentsLength(6)
         controls.setColumnStretch(1, 1)
         controls.setColumnStretch(3, 1)
         box.addLayout(controls)
@@ -127,7 +136,7 @@ class SchedulePage(QWidget):
         self._start_btn = QPushButton("Start this schedule")
         self._start_btn.setObjectName("primary")
         self._start_btn.clicked.connect(self._start_plan)
-        row.addWidget(self._start_btn)
+        row.addWidget(_shrink(self._start_btn))
         self._setup_note = QLabel(
             "30 days = intensive · 45 days = steady (recommended) · "
             "60 days = gentle with more consolidation. Changing or "
@@ -146,6 +155,8 @@ class SchedulePage(QWidget):
             chip.setProperty("phase", str(index))
             chip.setAlignment(Qt.AlignmentFlag.AlignCenter)
             chip.setMinimumHeight(28)
+            chip.setWordWrap(True)
+            _shrink(chip)
             legend.addWidget(chip, index // 3, index % 3)
         box.addLayout(legend)
         return card
@@ -169,13 +180,13 @@ class SchedulePage(QWidget):
         box.addWidget(self._progress)
         buttons = QHBoxLayout()
         buttons.setSpacing(10)
-        self._today_lesson_btn = QPushButton("Start today's lesson")
+        self._today_lesson_btn = QPushButton("Start lesson")
         self._today_drill_btn = QPushButton("Start drill")
         self._today_test_btn = QPushButton("Start test")
-        self._today_done_btn = QPushButton("Mark day complete ✓")
+        self._today_done_btn = QPushButton("Mark complete ✓")
         for btn in (self._today_lesson_btn, self._today_drill_btn,
                     self._today_test_btn, self._today_done_btn):
-            buttons.addWidget(btn)
+            buttons.addWidget(_shrink(btn))
         buttons.addStretch(1)
         box.addLayout(buttons)
         self._today_lesson_btn.clicked.connect(
@@ -384,7 +395,7 @@ class SchedulePage(QWidget):
                                         key=lambda n: [p[0] for p in PHASES].index(n))))
                 header.setObjectName("sectionTitle")
                 header.setWordWrap(True)
-                self._days_box.addWidget(header)
+                self._days_box.addWidget(_shrink(header))
             self._days_box.addWidget(self._day_card(day, today))
 
     def _clear_layout(self, layout) -> None:
@@ -412,16 +423,18 @@ class SchedulePage(QWidget):
             f"<b>Day {day.day_number}</b> · "
             f"{day.day_date.strftime('%a %d %b')} — {day.title}")
         heading.setWordWrap(True)
-        header.addWidget(heading, 1)
+        header.addWidget(_shrink(heading), 1)
         chip = QLabel(day.phase_name)
         chip.setObjectName("phaseChip")
         chip.setProperty("phase", str(day.phase_index))
-        header.addWidget(chip)
+        chip.setWordWrap(True)
+        header.addWidget(_shrink(chip))
         status_label = QLabel(_STATUS_LABEL[status])
         status_label.setObjectName(
             "success" if status == "done" else
             "warning" if status == "overdue" else "muted")
-        header.addWidget(status_label)
+        status_label.setWordWrap(True)
+        header.addWidget(_shrink(status_label))
         box.addLayout(header)
 
         task_lines = []
@@ -430,7 +443,7 @@ class SchedulePage(QWidget):
             task_lines.append(f"• {task.title}{suffix}")
         tasks_label = QLabel("\n".join(task_lines))
         tasks_label.setWordWrap(True)
-        box.addWidget(tasks_label)
+        box.addWidget(_shrink(tasks_label))
 
         footer = QHBoxLayout()
         footer.setSpacing(10)
@@ -440,21 +453,21 @@ class SchedulePage(QWidget):
             f"about {day.minutes} min")
         target.setObjectName("muted")
         target.setWordWrap(True)
-        footer.addWidget(target, 1)
+        footer.addWidget(_shrink(target), 1)
         kinds = {t.kind for t in day.tasks}
         if "lesson" in kinds and self._on_start_lesson is not None:
             start_btn = QPushButton("Start lesson")
             start_btn.setObjectName("secondary")
             start_btn.clicked.connect(
                 lambda _c=False, d=day: self._start_task("lesson", d))
-            footer.addWidget(start_btn)
+            footer.addWidget(_shrink(start_btn))
         checkbox = QCheckBox("Done")
         checkbox.setChecked(status == "done")
         checkbox.toggled.connect(
             lambda checked, n=day.day_number:
             self._set_day(n, checked))
         self._day_checkboxes[day.day_number] = checkbox
-        footer.addWidget(checkbox)
+        footer.addWidget(_shrink(checkbox))
         box.addLayout(footer)
         return card
 

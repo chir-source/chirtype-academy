@@ -13,6 +13,7 @@ from app.reports.export import (
     export_daily_csv, export_pdf_report, export_sessions_csv,
 )
 from app.ui.context import PageContext
+from app.ui.shrink import shrink
 from app.ui.widgets.charts import CategoryBarChart, LineChart, WeeklyBarChart
 from app.ui.widgets.virtual_keyboard import VirtualKeyboard
 
@@ -24,7 +25,8 @@ def _card(title: str):
     layout.setContentsMargins(18, 14, 18, 12)
     label = QLabel(title)
     label.setObjectName("sectionTitle")
-    layout.addWidget(label)
+    label.setWordWrap(True)
+    layout.addWidget(shrink(label))
     return frame, layout
 
 
@@ -45,7 +47,8 @@ class StatisticsPage(QWidget):
 
         title = QLabel("Statistics")
         title.setObjectName("pageTitle")
-        layout.addWidget(title)
+        title.setWordWrap(True)
+        layout.addWidget(shrink(title))
 
         controls = QHBoxLayout()
         self._range = QComboBox()
@@ -56,20 +59,25 @@ class StatisticsPage(QWidget):
         self._language = QComboBox()
         self._language.addItem("English", "en")
         self._language.addItem("বাংলা (Bengali)", "bn")
+        for combo in (self._range, self._language):
+            combo.setMinimumContentsLength(6)
+            combo.setSizeAdjustPolicy(
+                QComboBox.SizeAdjustPolicy
+                .AdjustToMinimumContentsLengthWithIcon)
         self._csv_btn = QPushButton("Export CSV…")
         self._pdf_btn = QPushButton("Export PDF report…")
-        controls.addWidget(QLabel("Range"))
-        controls.addWidget(self._range)
-        controls.addWidget(QLabel("Analysis language"))
-        controls.addWidget(self._language)
+        controls.addWidget(shrink(QLabel("Range")))
+        controls.addWidget(shrink(self._range))
+        controls.addWidget(shrink(QLabel("Analysis language")))
+        controls.addWidget(shrink(self._language))
         controls.addStretch(1)
-        controls.addWidget(self._csv_btn)
-        controls.addWidget(self._pdf_btn)
+        controls.addWidget(shrink(self._csv_btn))
+        controls.addWidget(shrink(self._pdf_btn))
         layout.addLayout(controls)
 
         self._summary = QLabel("")
         self._summary.setWordWrap(True)
-        layout.addWidget(self._summary)
+        layout.addWidget(shrink(self._summary))
 
         frame, box = _card("Best net WPM per day")
         self._wpm_chart = LineChart()
@@ -103,7 +111,7 @@ class StatisticsPage(QWidget):
 
         self._records = QLabel("")
         self._records.setWordWrap(True)
-        layout.addWidget(self._records)
+        layout.addWidget(shrink(self._records))
         layout.addStretch(1)
 
         self._range.currentIndexChanged.connect(lambda _i: self.refresh())
