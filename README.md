@@ -30,7 +30,7 @@ every profile, record and setting.
 ## Download the Bengali typing tutor for Windows
 
 Get the latest release from the
-[GitHub releases](https://github.com/chir-source/linux-typing-academy/releases)
+[GitHub releases](https://github.com/chir-source/chirtype-academy/releases)
 page. All downloads are 64-bit and fully offline; verify them
 against `SHA256SUMS-0.4.0.txt` on the release page.
 
