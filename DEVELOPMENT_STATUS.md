@@ -1,0 +1,118 @@
+# Linux Typing Academy — Development Status
+
+Last updated: 2026-12-15 (v0.1.1 — QA/security audit release)
+
+## Current state
+
+**Complete application, version 0.1.1.** Built phase by phase
+(1–10) in one continuous development run after the user approved the
+architecture and asked for only the final outcome.
+
+Delivered:
+
+- **Dashboard** — real DB statistics, weekly chart, streak,
+  recommendations, recent results, honest empty states.
+- **Learn to Type** — English 5 levels / 40 lessons, Bengali
+  4 levels / 24 lessons (original curriculum JSON), objectives,
+  instructions, mastery gates (≥95% accuracy at level speed),
+  manual practice always allowed.
+- **Typing Practice** — custom-painted typing view, live WPM /
+  accuracy / time / errors / remaining, pause/resume/restart,
+  language/category/length/duration selection.
+- **Virtual keyboard** — QWERTY + Probhat layout data, next-key
+  highlight, finger colour coding + named finger guidance,
+  wrong-key flash, home-row markers.
+- **Typing Tests** — 15 s / 30 s / 60 s / 2 / 3 / 5 / 10 min,
+  7 categories, gross/net WPM, accuracy, keystrokes, backspaces,
+  error %, detailed result, personal records.
+- **Accuracy Training + adaptive learning** — weak-key/finger
+  analysis from real history, adaptive drills, rhythm/accuracy/
+  combination/Key Master modes.
+- **Statistics** — WPM/accuracy/practice charts (7/30/90 days),
+  error-frequency and finger-performance charts, improvement %,
+  personal records, CSV + PDF export.
+- **Games** — Word Falling, Word Challenge, Time Attack, Accuracy
+  Challenge, Key Master, Sentence Challenge.
+- **Custom Practice** — paste, TXT import (BOM/CRLF/size/invalid
+  UTF-8 handled), saved texts, favourites, custom lessons.
+- **Bengali** — grapheme-cluster engine (ক্ত = 1 unit), IME
+  composition handling (preedit + committed clusters), separate
+  curriculum track, Probhat guidance, phonetic best-effort labelled.
+- **Profiles/settings** — multiple local profiles, dark/light themes,
+  font size, language, layouts, sound (bundled WAV tones via
+  QSoundEffect or paplay/aplay fallback), cursor style, headline WPM,
+  test defaults, backup/restore/reset/export.
+- **Packaging** — `.deb` (24 MB) with trimmed vendored PySide6
+  (QtCore/QtGui/QtWidgets), desktop file, icons 16–256 px,
+  `typing-academy` launcher, README/USER_MANUAL/CHANGELOG/LICENSE.
+  AppImage deferred: the .deb covers Mint (the target); an AppImage
+  would add ~80 MB of duplicated Qt for no target-platform benefit.
+
+## Verification (actually run, 2026-12-15, VM Ubuntu 24.04)
+
+- **Automated tests: 87 passed** (67 original + 20 audit regression tests in tests/test_audit_fixes.py) (`QT_QPA_PLATFORM=offscreen pytest`):
+  metrics golden values, grapheme corpus cross-checked against Qt
+  QTextBoundaryFinder, session timing/pause/backspace with fake
+  clock, DB schema/migrations/cascade, streak/weekly/dashboard
+  aggregates with known answers, curriculum validation incl.
+  keys-taught check for early lessons, adaptive planted-weakness,
+  game logic, TXT import edges, backup/reset, offscreen UI smoke
+  (all 11 pages, theme/font/profile switching, first-run logic).
+- **Screenshots**: 13 rendered from a throwaway seeded DB
+  (docs/screenshots/), visually inspected; clipping found and fixed
+  (keyboard overflow, practice controls, lesson layout).
+- **Launch smoke**: app started offscreen via `launch.sh` and stayed
+  running (killed by timeout as expected).
+- **Performance spot-check (VM, offscreen)**: startup to dashboard
+  1.01 s including interpreter/Qt import; max RSS 88 MB. Budgets
+  (≤1.5 s, ≤150 MB) met on the VM; not measured on the target i3.
+- **.deb**: built (24,877,000 bytes), `dpkg-deb --info/--contents`
+  verified (142 files: app, curriculum, sounds, vendored Qt,
+  launcher, desktop file, icons, docs).
+
+## Honest limits / not tested
+
+- **Not tested on the user's real Linux Mint PC** — install, Cinnamon
+  behaviour, real keyboard feel and performance on the 4 GB i3
+  remain to be confirmed there.
+- **Real IBus / OpenBangla hardware behaviour not tested** (impossible
+  in the VM). Bengali composition handling follows Qt's input-method
+  contract and cluster scoring is unit-tested, but the Phase 8 Mint
+  IME matrix still needs a real-hardware pass.
+- The packaged .deb was not extracted/installed in the VM (execution-
+  risk check on the package listing); contents were verified by
+  listing, and the same code runs from source. First real install
+  test is on Mint.
+- Probhat row labels are best-effort layout data; phonetic guidance
+  is labelled best-effort in-app.
+- Sound playback depends on QtMultimedia (source installs) or
+  paplay/aplay (packaged install); silent if neither is available.
+
+## Phase checklist
+
+- [x] Phase 0 — Planning & architecture documents
+- [x] Phase 1 — Shell, database, dashboard
+- [x] Phase 2 — Typing engine, virtual keyboard, practice
+- [x] Phase 3 — Structured curriculum (English, 5 levels)
+- [x] Phase 4 — Typing tests
+- [x] Phase 5 — Accuracy training & adaptive learning
+- [x] Phase 6 — Statistics, charts, reports (CSV/PDF)
+- [x] Phase 7 — Games & custom practice
+- [x] Phase 8 — Bengali support & keyboard layouts (Mint IME matrix pending hardware)
+- [x] Phase 9 — UI refinement, optimisation, accessibility
+- [x] Phase 10 — Testing, packaging (.deb; AppImage deferred, see above)
+
+## QA / security audit (2026-12-15, v0.1.1)
+
+Full professional audit: code review of every module, adversarial
+probes (metrics bounds, corrupt DB, backup/restore attacks, CSV/PDF
+injection, settings corruption, mid-session profile/category changes,
+long-text layout performance, 10k-session aggregates), OSV dependency
+check (PySide6/shiboken6 6.9.2 clean; pytest dev-only CVE-2025-71176,
+pin raised to 9.0.3), packaging verification (dpkg-deb info/contents,
+ldd/readelf dependency audit, no personal data in zip/.deb).
+All verified Critical/High/Medium findings fixed; see CHANGELOG 0.1.1.
+Post-fix spot-checks (VM, offscreen): startup 0.54 s, max RSS 100 MB,
+20k-char practice repaint ~1 ms after first layout, dashboard query
+over 10,002 sessions 6 ms. VirusTotal was not run (user approval
+required per build). Mint hardware + real IME limits unchanged.

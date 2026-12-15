@@ -1,0 +1,11 @@
+[Desktop Entry]
+Type=Application
+Name=Linux Typing Academy
+GenericName=Typing Tutor
+Comment=Learn touch typing in English and Bengali, fully offline
+Exec=typing-academy
+Icon=linux-typing-academy
+Terminal=false
+Categories=Education;
+Keywords=typing;keyboard;learn;bengali;practice;
+StartupWMClass=Linux Typing Academy

@@ -1,0 +1,58 @@
+# Changelog
+
+## 0.1.1 — 2026-12-15
+
+Professional QA + security audit release. Verified bugs fixed
+(regression tests added; suite 67 → 87 tests):
+
+- Restore/backup hardening: strict backup validation (columns,
+  foreign keys, no triggers/views, size cap), atomic restore with
+  rollback, refusal to back up onto / restore from the live database,
+  URI-safe paths. Corrupt database now reports cleanly instead of
+  crashing; database/data folders are private (0600/0700).
+- CSV formula-injection and PDF markup-injection neutralised;
+  statistics daily-CSV export no longer overwrites the sessions CSV.
+- Sessions record the profile/language/category/duration/lesson
+  captured at start (mid-session changes no longer rewrite history);
+  lesson exercise progression fixed (exercise 2 follows exercise 1).
+- Paragraph tests/practice generate enough text for the full
+  duration; input after the time limit is ignored; paste-faking a
+  session is capped per input event.
+- Corrupt/wrong-type settings fall back to defaults instead of
+  crashing; headline-WPM and default-test-duration settings now work;
+  OpenBangla/phonetic layout choice persists distinctly.
+- Long custom texts: practice capped at 20,000 characters with a
+  notice, line layout cached (repaint ~1 ms), single very long words
+  wrap instead of painting off-screen. TXT import reads with a hard
+  cap and strips control characters.
+- Word Falling pauses when leaving the page, types Bengali clusters,
+  and cannot teleport words after a hiccup.
+- Metrics clamped to sane ranges; dashboard accuracy uses the same
+  keystroke definition as session accuracy (schema v2 migration).
+- Profile-name validation shared by create/rename; custom texts are
+  profile-scoped; launcher uses safe module path; .deb Depends
+  completed from actual library needs; pytest pin raised past
+  CVE-2025-71176 (dev-only).
+
+## 0.1.0 — 2026-12-15
+
+First complete release.
+
+- Dashboard with real statistics, weekly chart, streak, recommendations.
+- Structured curriculum: English 5 levels / 40 lessons, Bengali
+  4 levels / 24 lessons, mastery gates, manual practice always allowed.
+- Real-time practice with custom-painted typing view, live metrics,
+  pause/resume/restart, finger-guided virtual keyboard.
+- Typing tests: 15 s–10 min, 7 categories, detailed results,
+  personal records.
+- Accuracy training and adaptive drills from weak-key/finger analysis.
+- Statistics: WPM/accuracy/practice charts, error and finger analysis,
+  improvement percentage, CSV and PDF export.
+- Six games: Word Falling, Word Challenge, Time Attack, Accuracy
+  Challenge, Key Master, Sentence Challenge.
+- Custom practice: paste, TXT import, favourites, custom lessons.
+- Bengali Unicode support with grapheme-cluster scoring and IME
+  composition handling; Probhat layout guidance.
+- Multiple local profiles, dark/light themes, settings, backup /
+  restore / reset / export. Fully offline, MIT licence.
+- Debian package with trimmed vendored PySide6 for Linux Mint 22+.

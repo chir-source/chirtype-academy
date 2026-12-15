@@ -1,0 +1,11 @@
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+*.db
+*.db-wal
+*.db-shm
+packaging/vendor/
+packaging/deb-root/
+*.deb
+*.AppImage

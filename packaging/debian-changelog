@@ -1,0 +1,19 @@
+linux-typing-academy (0.1.1) stable; urgency=medium
+
+  * QA/security audit fixes: backup/restore hardening, CSV/PDF
+    injection fixes, session recording context, lesson progression,
+    paragraph test length, settings robustness, long-text
+    performance, Word Falling pause/cluster fixes, schema v2.
+
+ -- Sathi Patra  Mon, 15 Dec 2026 12:00:00 +0530
+
+linux-typing-academy (0.1.0) stable; urgency=medium
+
+  * First release: dashboard, 5-level English curriculum (40 lessons),
+    Bengali course (24 lessons), real-time practice with finger-guided
+    virtual keyboard, timed tests with personal records, adaptive
+    accuracy training, statistics with charts and CSV/PDF export,
+    six typing games, custom practice with TXT import, multiple local
+    profiles, dark/light themes, backup/restore. Fully offline.
+
+ -- Sathi Patra <sathi@localhost>  Tue, 15 Dec 2026 12:00:00 +0530
