@@ -1,11 +1,11 @@
 # Linux Typing Academy — User Manual
 
-Version 0.1.2 · For Linux Mint 22+ (Cinnamon, x86_64)
+Version 0.1.3 · For Linux Mint 22+ (Cinnamon, x86_64)
 
 ## Install
 
 ```bash
-sudo apt install ./linux-typing-academy_0.1.2_amd64.deb
+sudo apt install ./linux-typing-academy_0.1.3_amd64.deb
 typing-academy
 ```
 

@@ -70,6 +70,9 @@ class PracticePage(QWidget):
         self._language.currentIndexChanged.connect(self._language_note)
         self.runner.finished.connect(lambda r: self._record(r, True))
         self.runner.abandoned.connect(lambda r: self._record(r, False))
+        self.runner.retry_requested.connect(self.new_exercise)
+        self.runner.setup_requested.connect(
+            lambda: self._start.setFocus())
         self._language_note()
 
     def _language_note(self) -> None:
@@ -93,7 +96,8 @@ class PracticePage(QWidget):
         self.runner.start(text, self.ctx.layout_for(language),
                           time_limit_s=limit,
                           cursor_style=str(self.ctx.setting("cursor_style")),
-                          headline=str(self.ctx.setting("headline_wpm")))
+                          headline=str(self.ctx.setting("headline_wpm")),
+                          finish_title="Practice complete")
 
     def _record(self, result, completed: bool) -> None:
         if result.total_keystrokes == 0:

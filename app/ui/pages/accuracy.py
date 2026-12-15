@@ -69,6 +69,9 @@ class AccuracyPage(QWidget):
         self._language.currentIndexChanged.connect(lambda _i: self.refresh())
         self.runner.finished.connect(lambda r: self._record(r))
         self.runner.abandoned.connect(lambda r: self._record(r))
+        self.runner.retry_requested.connect(self.start_drill)
+        self.runner.setup_requested.connect(
+            lambda: self._start.setFocus())
         self.refresh()
 
     # ------------------------------------------------------------------
@@ -123,7 +126,8 @@ class AccuracyPage(QWidget):
         self.runner.set_palette(self.ctx.palette())
         self.runner.start(text, self.ctx.layout_for(language),
                           cursor_style=str(self.ctx.setting("cursor_style")),
-                          headline=str(self.ctx.setting("headline_wpm")))
+                          headline=str(self.ctx.setting("headline_wpm")),
+                          finish_title="Drill complete")
 
     def _record(self, result) -> None:
         if result.total_keystrokes == 0:

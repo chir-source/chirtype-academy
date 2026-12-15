@@ -146,6 +146,9 @@ class GamesPage(QWidget):
         self._game.currentIndexChanged.connect(self._sync_stack)
         self.runner.finished.connect(lambda r: self._record(r))
         self.runner.abandoned.connect(lambda r: self._record(r))
+        self.runner.retry_requested.connect(self.start_game)
+        self.runner.setup_requested.connect(
+            lambda: self._start.setFocus())
         self._sync_stack()
 
     def _sync_stack(self) -> None:
@@ -200,7 +203,8 @@ class GamesPage(QWidget):
         self.runner.start(text, self.ctx.layout_for(language),
                           time_limit_s=limit,
                           cursor_style=str(self.ctx.setting("cursor_style")),
-                          headline=str(self.ctx.setting("headline_wpm")))
+                          headline=str(self.ctx.setting("headline_wpm")),
+                          finish_title="Game complete")
 
     # -- falling game ----------------------------------------------------
     def inputMethodEvent(self, event) -> None:  # noqa: N802
@@ -252,9 +256,11 @@ class GamesPage(QWidget):
                 backspaces=0, correct_units=game.correct_keystrokes,
                 elapsed_s=elapsed, completed=True, metrics=metrics)
             self._status.setText(
-                f"Word Falling finished — score {game.score}, "
+                f"Game over — score {game.score}, "
                 f"{game.completed_words} words typed, "
-                f"{game.accuracy:.0f}% accuracy.")
+                f"{game.accuracy:.0f}% accuracy. "
+                "Press Start game to play again.")
+            self._start.setFocus()
             if game.total_keystrokes:
                 profile_id, language = self._falling_ctx or (
                     self.ctx.profile_id(), self._language.currentData())

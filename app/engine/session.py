@@ -96,8 +96,9 @@ class TypingSession:
     def feed(self, cluster: str) -> bool | None:
         """Type one cluster. Returns True if correct, False if wrong,
         None if ignored (finished/paused/empty)."""
-        if not cluster or self.paused or self.position >= len(self.target):
-            return None
+        if not cluster or self.paused or self.position >= len(self.target) \
+                or self._finished_elapsed is not None:
+            return None   # finished (expiry/completion/stop): input dead
         if (self.time_limit_s is not None and self.started
                 and self.elapsed_s() >= self.time_limit_s):
             self.finish()          # clock already expired: ignore input
@@ -164,7 +165,12 @@ class TypingSession:
         if self._finished_elapsed is None:
             if self.paused:
                 self.resume()
-            self._finished_elapsed = self.elapsed_s()
+            elapsed = self.elapsed_s()
+            if self.time_limit_s is not None:
+                # Timer ticks overshoot by up to one interval; a 60 s
+                # test must never report 1m 01s or score on extra time.
+                elapsed = min(elapsed, self.time_limit_s)
+            self._finished_elapsed = elapsed
 
     def restart(self) -> None:
         self.__init__("".join(self.target), clock=self._clock,

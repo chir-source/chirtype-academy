@@ -81,7 +81,7 @@ class TypingView(QWidget):
 
     # -- input ---------------------------------------------------------
     def keyPressEvent(self, event: QKeyEvent) -> None:  # noqa: N802
-        if self.session is None:
+        if self.session is None or self.session.finished:
             return super().keyPressEvent(event)
         if event.key() in (Qt.Key.Key_Backspace,):
             if self.session.backspace():
@@ -102,6 +102,9 @@ class TypingView(QWidget):
 
     def inputMethodEvent(self, event: QInputMethodEvent) -> None:  # noqa: N802
         """Bengali IME: show preedit, feed committed clusters."""
+        if self.session is None or self.session.finished:
+            event.accept()
+            return
         commit = event.commitString()
         self._preedit = event.preeditString()
         if commit:
@@ -248,7 +251,8 @@ class TypingView(QWidget):
         for line in lines[first:end]:
             for index, cluster, x, w in line:
                 state = self.session.states[index]
-                is_current = index == self.session.position
+                is_current = index == self.session.position \
+                    and not self.session.finished
                 draw_x = margin + x
                 if is_current:
                     self._draw_cursor(painter, draw_x, y, w, metrics, p)

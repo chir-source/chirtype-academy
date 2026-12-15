@@ -1,10 +1,10 @@
 # Linux Typing Academy — Development Status
 
-Last updated: 2026-12-15 (v0.1.2 — typing-view scrolling fix)
+Last updated: 2026-12-15 (v0.1.3 — session finish-state fix)
 
 ## Current state
 
-**Complete application, version 0.1.2.** Built phase by phase
+**Complete application, version 0.1.3.** Built phase by phase
 (1–10) in one continuous development run after the user approved the
 architecture and asked for only the final outcome.
 
@@ -153,3 +153,28 @@ the session layout. Applies everywhere the typing view is used,
 English and Bengali. Six regression tests added
 (tests/test_typing_view.py); suite 87 -> 93 passed. All formats
 rebuilt as 0.1.2; GitHub release draft retargeted to v0.1.2.
+
+## Session finish-state fix (2026-12-15, v0.1.3)
+
+Second real-hardware report: user finished a 60 s test on Mint
+(22 WPM, 100% accuracy, record updated, scrolling fix confirmed
+working) but wrote "it stuck here" — the typing view still showed
+text with cursor, "945 characters left", "Next: Space" and
+Pause/Restart/Stop, with only small result text at the bottom and
+typing silently dead. Root cause: SessionRunner._show_result only
+set a small label; no finish state existed. Fix: single finish path
+(timer expiry / completion / Stop) landing in a result panel that
+replaces the typing area (net/gross WPM, accuracy, CPM, errors,
+backspaces, time, keystrokes, personal-record note on tests),
+input disabled in view + engine, cursor/next-key/remaining/keyboard
+highlight cleared, Pause/Stop replaced by Try again (same settings,
+new text via page handlers), Next exercise/lesson (Lessons) and
+Change settings; Enter retries, Esc goes to setup (result state
+only). Stop mid-session shows labelled "Stopped early" result (not
+a record); stop before typing returns to idle. Recorded exactly
+once (guard + regression tests). Elapsed capped at time limit.
+Eight regression tests added (tests/test_finish_state.py);
+suite 93 -> 101 passed. Screenshot:
+docs/screenshots/test-result-state.png. All formats rebuilt as
+0.1.3; GitHub release draft retargeted to v0.1.3. Not yet
+re-tested on the user's Mint PC; real IME behaviour still untested.

@@ -31,6 +31,8 @@ class LearnPage(QWidget):
         self._exercise_index = 0
         self._session_ctx = None
         self._refreshing = False
+        self._last_exercise_index = 0
+        self._next_lesson_id = None
 
         layout = QVBoxLayout(self)
         layout.setContentsMargins(28, 24, 28, 24)
@@ -83,6 +85,10 @@ class LearnPage(QWidget):
         self._start.clicked.connect(self._start_exercise)
         self.runner.finished.connect(lambda r: self._record(r))
         self.runner.abandoned.connect(lambda r: self._record(r))
+        self.runner.retry_requested.connect(self._retry_exercise)
+        self.runner.continue_requested.connect(self._continue_next)
+        self.runner.setup_requested.connect(
+            lambda: self._start.setFocus())
 
     # ------------------------------------------------------------------
     def refresh(self, preserve: bool = True) -> None:
@@ -177,9 +183,26 @@ class LearnPage(QWidget):
                 f"Exercise 1 of {len(self._lesson.exercises)}.")
             self._start.setText("Start exercise 1")
 
+    def _retry_exercise(self) -> None:
+        # Try again = the exercise just finished, even though
+        # _record already advanced the index for Continue.
+        self._exercise_index = self._last_exercise_index
+        self._start_exercise()
+
+    def _continue_next(self) -> None:
+        if self._next_lesson_id:
+            for row in range(self._list.count()):
+                if self._list.item(row).data(
+                        Qt.ItemDataRole.UserRole) == self._next_lesson_id:
+                    self._list.setCurrentRow(row)
+                    break
+            self._next_lesson_id = None
+        self._start_exercise()
+
     def _start_exercise(self) -> None:
         if self._lesson is None:
             return
+        self._last_exercise_index = self._exercise_index
         text = self._lesson.exercises[
             self._exercise_index % len(self._lesson.exercises)]
         self._session_ctx = (self.ctx.profile_id(), self._lesson)
@@ -187,7 +210,8 @@ class LearnPage(QWidget):
         self.runner.start(
             text, self.ctx.layout_for(self._lesson.language),
             cursor_style=str(self.ctx.setting("cursor_style")),
-            headline=str(self.ctx.setting("headline_wpm")))
+            headline=str(self.ctx.setting("headline_wpm")),
+            finish_title="Exercise complete")
 
     def _record(self, result) -> None:
         profile_id, lesson = self._session_ctx or (
@@ -199,7 +223,23 @@ class LearnPage(QWidget):
             kind="lesson", language=lesson.language,
             category=lesson.title, result=result, profile_id=profile_id,
             lesson_id=lesson.id, lesson_level=lesson.level)
+        self._next_lesson_id = None
         if result.completed and \
                 self._exercise_index + 1 < len(lesson.exercises):
             self._exercise_index += 1
+            self.runner.set_continue_label(
+                f"Next exercise ({self._exercise_index + 1} of "
+                f"{len(lesson.exercises)})")
+        elif result.completed:
+            lessons = load_lessons(lesson.language)
+            ids = [l.id for l in lessons]
+            if lesson.id in ids and ids.index(lesson.id) + 1 < len(ids):
+                self._next_lesson_id = ids[ids.index(lesson.id) + 1]
+                self.runner.set_continue_label("Next lesson")
+            else:
+                self.runner.set_continue_label(None)
+                self.runner.set_result_note(
+                    "Course complete — well done!")
+        else:
+            self.runner.set_continue_label(None)
         self.refresh(preserve=True)

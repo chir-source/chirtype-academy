@@ -73,6 +73,9 @@ class TestsPage(QWidget):
         self._start.clicked.connect(self.start_test)
         self.runner.finished.connect(lambda r: self._record(r, True))
         self.runner.abandoned.connect(lambda r: self._record(r, False))
+        self.runner.retry_requested.connect(self.start_test)
+        self.runner.setup_requested.connect(
+            lambda: self._start.setFocus())
         self.refresh()
 
     def refresh(self) -> None:
@@ -111,7 +114,8 @@ class TestsPage(QWidget):
         self.runner.start(text, self.ctx.layout_for(language),
                           time_limit_s=duration,
                           cursor_style=str(self.ctx.setting("cursor_style")),
-                          headline=str(self.ctx.setting("headline_wpm")))
+                          headline=str(self.ctx.setting("headline_wpm")),
+                          finish_title="Test complete")
 
     def _record(self, result, completed: bool) -> None:
         if result.total_keystrokes == 0:
@@ -121,6 +125,11 @@ class TestsPage(QWidget):
             CATEGORY_LABELS[self._category.currentData()],
             int(self._duration.currentData()))
         self._session_ctx = None
+        previous = [r for r in StatisticsQueries(self.ctx.db).records(
+            profile_id)
+            if r["language"] == language and r["category"] == category
+            and r["target_duration_s"] == duration]
+        previous_wpm = previous[0]["net_wpm"] if previous else None
         self.ctx.record(
             kind="test", language=language, category=category,
             result=result, profile_id=profile_id,
@@ -138,4 +147,11 @@ class TestsPage(QWidget):
             f"Backspaces {result.backspaces}."
             + (f" Most-missed keys: {worst_text}." if worst_text else " No missed keys!")
             + ("" if completed else " (Test stopped early; not counted as a record.)"))
+        if completed and (previous_wpm is None
+                          or m.net_wpm > previous_wpm):
+            self.runner.set_result_note(
+                "★ New personal record for this test!")
+        elif completed and previous_wpm is not None:
+            self.runner.set_result_note(
+                f"Personal record for this test: {previous_wpm:.0f} WPM")
         self.refresh()

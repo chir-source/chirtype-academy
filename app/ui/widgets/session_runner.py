@@ -2,13 +2,23 @@
 
 Used by Practice, Lessons, Tests, Accuracy, Custom and some games.
 The owning page decides what happens with the finished result.
+
+Finish state (user-reported on Mint, 2026-12-15: "it stuck here"):
+when a session ends — timer expiry, text completed, or Stop — the
+typing area is replaced by a prominent result panel, input is
+disabled, the next-key hint / remaining count / keyboard highlight
+are cleared, and Pause/Stop give way to Try again / Continue /
+Change settings. Before this, finishing only wrote small text at
+the bottom while the view still looked live and typing was silently
+dead, so the screen appeared stuck.
 """
 
 from __future__ import annotations
 
 from PySide6.QtCore import Qt, QTimer, Signal
 from PySide6.QtWidgets import (
-    QHBoxLayout, QLabel, QPushButton, QVBoxLayout, QWidget,
+    QGridLayout, QHBoxLayout, QLabel, QPushButton, QStackedWidget,
+    QVBoxLayout, QWidget,
 )
 
 from app.engine.session import SessionResult, TypingSession
@@ -20,14 +30,20 @@ from app.ui.widgets.virtual_keyboard import VirtualKeyboard
 
 
 class SessionRunner(QWidget):
-    finished = Signal(object)   # SessionResult
+    finished = Signal(object)   # SessionResult (completed / time up)
     abandoned = Signal(object)  # SessionResult (user stopped early)
+    retry_requested = Signal()      # "Try again" on the result panel
+    setup_requested = Signal()      # "Change settings" on result panel
+    continue_requested = Signal()   # e.g. "Next exercise" (Lessons)
 
     def __init__(self, sound: SoundPlayer, parent=None):
         super().__init__(parent)
         self._sound = sound
         self.session: TypingSession | None = None
         self._reported = False
+        self._state = "idle"        # idle | running | finished
+        self._finish_title = "Finished"
+        self._continue_label: str | None = None
         self.headline = "net"   # or "gross" (Settings)
 
         layout = QVBoxLayout(self)
@@ -35,6 +51,8 @@ class SessionRunner(QWidget):
         layout.setSpacing(10)
 
         stats = QHBoxLayout()
+        self._stats_widget = QWidget()
+        self._stats_widget.setLayout(stats)
         self._wpm = QLabel("0 WPM")
         self._accuracy = QLabel("100% accuracy")
         self._time = QLabel("0:00")
@@ -48,10 +66,15 @@ class SessionRunner(QWidget):
         stats.addStretch(1)
         self._finger.setObjectName("muted")
         stats.addWidget(self._finger)
-        layout.addLayout(stats)
+        layout.addWidget(self._stats_widget)
 
         self.view = TypingView()   # min height fits 3 lines
-        layout.addWidget(self.view, 1)
+        self.result_panel = self._build_result_panel()
+        self._stack = QStackedWidget()
+        self._stack.addWidget(self.view)
+        self._stack.addWidget(self.result_panel)
+        layout.addWidget(self._stack, 1)
+
         self.keyboard = VirtualKeyboard()
         layout.addWidget(self.keyboard)
 
@@ -62,10 +85,15 @@ class SessionRunner(QWidget):
         for btn in (self._pause_btn, self._restart_btn, self._stop_btn):
             btn.setFocusPolicy(Qt.FocusPolicy.NoFocus)
             buttons.addWidget(btn)
+        self._try_again_btn = QPushButton("Try again")
+        self._try_again_btn.setObjectName("primary")
+        self._continue_btn = QPushButton("Continue")
+        self._continue_btn.setObjectName("primary")
+        self._setup_btn = QPushButton("Change settings")
+        for btn in (self._try_again_btn, self._continue_btn,
+                    self._setup_btn):
+            buttons.addWidget(btn)
         buttons.addStretch(1)
-        self._result_label = QLabel("")
-        self._result_label.setWordWrap(True)
-        buttons.addWidget(self._result_label, 1)
         layout.addLayout(buttons)
 
         self._timer = QTimer(self)
@@ -74,23 +102,134 @@ class SessionRunner(QWidget):
 
         self.view.progress.connect(self._on_progress)
         self.view.wrong_key.connect(self._on_wrong)
-        self.view.finished.connect(self._on_finished)
+        self.view.finished.connect(
+            lambda: self._complete(completed=True))
         self._pause_btn.clicked.connect(self._toggle_pause)
         self._restart_btn.clicked.connect(self.restart)
         self._stop_btn.clicked.connect(self._stop)
+        self._try_again_btn.clicked.connect(self._try_again)
+        self._continue_btn.clicked.connect(
+            lambda: self.continue_requested.emit())
+        self._setup_btn.clicked.connect(self._to_setup)
+        self._apply_state()
+
+    # -- result panel ----------------------------------------------------
+    def _build_result_panel(self) -> QWidget:
+        panel = QWidget()
+        panel.setAccessibleName("Session result")
+        box = QVBoxLayout(panel)
+        box.setContentsMargins(28, 20, 28, 20)
+        box.setSpacing(10)
+        box.addStretch(1)
+
+        self._result_title = QLabel("Finished")
+        self._result_title.setAlignment(Qt.AlignmentFlag.AlignCenter)
+        self._result_title.setStyleSheet(
+            "font-size: 26pt; font-weight: 700;")
+        box.addWidget(self._result_title)
+
+        self._result_headline = QLabel("")
+        self._result_headline.setAlignment(Qt.AlignmentFlag.AlignCenter)
+        self._result_headline.setStyleSheet(
+            "font-size: 40pt; font-weight: 800;")
+        box.addWidget(self._result_headline)
+
+        grid = QGridLayout()
+        grid.setHorizontalSpacing(36)
+        grid.setVerticalSpacing(6)
+        self._result_cells: dict[str, QLabel] = {}
+        rows = [("gross", "Gross WPM"), ("accuracy", "Accuracy"),
+                ("cpm", "Correct characters/min"),
+                ("errors", "Errors"), ("backspaces", "Backspaces"),
+                ("time", "Time"), ("keystrokes", "Keystrokes")]
+        for i, (key, caption) in enumerate(rows):
+            cap = QLabel(caption)
+            cap.setObjectName("muted")
+            cap.setAlignment(Qt.AlignmentFlag.AlignRight)
+            value = QLabel("")
+            value.setStyleSheet("font-size: 14pt; font-weight: 700;")
+            grid.addWidget(cap, i // 2, (i % 2) * 2)
+            grid.addWidget(value, i // 2, (i % 2) * 2 + 1)
+            self._result_cells[key] = value
+        grid_wrap = QHBoxLayout()
+        grid_wrap.addStretch(1)
+        grid_wrap.addLayout(grid)
+        grid_wrap.addStretch(1)
+        box.addLayout(grid_wrap)
+
+        self._result_note = QLabel("")
+        self._result_note.setAlignment(Qt.AlignmentFlag.AlignCenter)
+        self._result_note.setWordWrap(True)
+        self._result_note.setStyleSheet(
+            "font-size: 13pt; font-weight: 700;")
+        box.addWidget(self._result_note)
+
+        hint = QLabel("Enter — try again · Esc — change settings")
+        hint.setObjectName("muted")
+        hint.setAlignment(Qt.AlignmentFlag.AlignCenter)
+        box.addWidget(hint)
+        box.addStretch(1)
+        return panel
+
+    # -- state ---------------------------------------------------------
+    @property
+    def state(self) -> str:
+        return self._state
+
+    def is_result_shown(self) -> bool:
+        return self._state == "finished" \
+            and self._stack.currentWidget() is self.result_panel
+
+    def _apply_state(self) -> None:
+        running = self._state == "running"
+        finished = self._state == "finished"
+        self._stack.setCurrentWidget(
+            self.result_panel if finished else self.view)
+        self._stats_widget.setVisible(not finished)
+        self.keyboard.setVisible(not finished)
+        for btn in (self._pause_btn, self._restart_btn, self._stop_btn):
+            btn.setVisible(not finished)
+            btn.setEnabled(running)
+        self._try_again_btn.setVisible(finished)
+        self._setup_btn.setVisible(finished)
+        self._continue_btn.setVisible(
+            finished and bool(self._continue_label))
+        if self._continue_label:
+            self._continue_btn.setText(self._continue_label)
+        if finished:
+            self.keyboard.set_next_char(None)
+            self._finger.setText("")
+            self._remaining.setText("")
+
+    def set_continue_label(self, label: str | None) -> None:
+        """Show/hide the Continue button (e.g. Lessons next exercise)."""
+        self._continue_label = label
+        self._apply_state()
+
+    def set_setup_label(self, label: str) -> None:
+        self._setup_btn.setText(label)
+
+    def set_result_note(self, text: str) -> None:
+        """Extra line on the result panel (e.g. new personal record)."""
+        self._result_note.setText(text)
 
     # -- setup ---------------------------------------------------------
     def start(self, text: str, layout_name: str = "qwerty",
               time_limit_s: float | None = None,
-              cursor_style: str = "block", headline: str = "net") -> None:
+              cursor_style: str = "block", headline: str = "net",
+              finish_title: str = "Finished") -> None:
         self.headline = headline if headline in ("net", "gross") else "net"
+        self._finish_title = finish_title
+        self._continue_label = None
         self.session = TypingSession(text, time_limit_s=time_limit_s)
         self._reported = False
+        self._state = "running"
         self.view.set_session(self.session)
         self.view.set_cursor_style(cursor_style)
         self.keyboard.set_layout(layout_name)
-        self._result_label.setText("")
+        self._result_note.setText("")
         self._pause_btn.setText("Pause")
+        self._apply_state()
         self._timer.start()
         self._refresh_stats()
         self.view.setFocus()
@@ -104,45 +243,112 @@ class SessionRunner(QWidget):
             return
         self.session.restart()
         self._reported = False
+        self._state = "running"
         self.view.set_session(self.session)
-        self._result_label.setText("")
+        self._result_note.setText("")
         self._pause_btn.setText("Pause")
+        self._apply_state()
         self._timer.start()
         self._refresh_stats()
         self.view.setFocus()
 
+    def go_idle(self) -> None:
+        """Back to setup: no session, placeholder text, controls off."""
+        self._timer.stop()
+        self.session = None
+        self._reported = False
+        self._state = "idle"
+        self._continue_label = None
+        self.view.set_session(None)
+        self.keyboard.set_next_char(None)
+        self._wpm.setText("0 WPM")
+        self._accuracy.setText("100% accuracy")
+        self._time.setText("0:00")
+        self._errors.setText("0 errors")
+        self._remaining.setText("")
+        self._finger.setText("")
+        self._apply_state()
+
+    # -- result-panel actions --------------------------------------------
+    def _try_again(self) -> None:
+        if self._state != "finished":
+            return
+        self.retry_requested.emit()
+        # If the owning page did not start a fresh session (same
+        # settings, new text), restart the same text ourselves.
+        if self._state == "finished":
+            self.restart()
+
+    def _to_setup(self) -> None:
+        if self._state != "finished":
+            return
+        self.setup_requested.emit()
+        if self._state == "finished":
+            self.go_idle()
+
+    def keyPressEvent(self, event) -> None:  # noqa: N802
+        # Result-panel shortcuts only: while typing, Enter/Esc belong
+        # to the typing view / page, never to these actions.
+        if self._state == "finished":
+            if event.key() in (Qt.Key.Key_Return, Qt.Key.Key_Enter):
+                self._try_again()
+                event.accept()
+                return
+            if event.key() == Qt.Key.Key_Escape:
+                self._to_setup()
+                event.accept()
+                return
+        super().keyPressEvent(event)
+
     # -- events --------------------------------------------------------
     def _on_progress(self) -> None:
+        if self._state != "running":
+            return
         self._sound.play("click")
         self._refresh_stats()
 
     def _on_wrong(self, char: str) -> None:
+        if self._state != "running":
+            return
         self._sound.play("error")
         self.keyboard.flash_wrong(char)
 
-    def _on_finished(self) -> None:
-        if self._reported or self.session is None:
-            return
-        self._reported = True
-        self._timer.stop()
-        self._sound.play("finish")
-        result = self.session.result(completed=True)
-        self._show_result(result)
-        self.finished.emit(result)
-
-    def _stop(self) -> None:
-        if self.session is None or self._reported:
+    def _complete(self, completed: bool) -> None:
+        """Single finish path: expiry, completion and Stop all land
+        here, exactly once, in the result state."""
+        if self._reported or self.session is None \
+                or self._state != "running":
             return
         self.session.finish()
         self._reported = True
         self._timer.stop()
-        result = self.session.result(completed=False)
-        self._show_result(result)
-        self.abandoned.emit(result)
+        if completed:
+            self._sound.play("finish")
+        result = self.session.result(completed=completed)
+        if not completed and result.total_keystrokes == 0:
+            # Stopped before typing anything: nothing to show or save.
+            self.abandoned.emit(result)
+            self.go_idle()
+            return
+        self._state = "finished"
+        self._show_result(result, completed)
+        self._apply_state()
+        if completed:
+            self.finished.emit(result)
+        else:
+            self.abandoned.emit(result)
+        # Pages may set a note / continue label while recording;
+        # re-apply so those buttons appear, then focus Try again so
+        # Enter works immediately.
+        self._apply_state()
+        self._try_again_btn.setFocus()
+
+    def _stop(self) -> None:
+        self._complete(completed=False)
 
     def _toggle_pause(self) -> None:
         if self.session is None or not self.session.started \
-                or self.session.finished:
+                or self.session.finished or self._state != "running":
             return   # nothing to pause yet/anymore; label stays truthful
         if self.session.paused:
             self.session.resume()
@@ -154,23 +360,16 @@ class SessionRunner(QWidget):
         self._refresh_stats()
 
     def _tick(self) -> None:
-        if self.session is None:
+        if self.session is None or self._state != "running":
             return
         self._refresh_stats()
         left = self.session.time_left_s()
-        if left is not None and left <= 0 and self.session.started \
-                and not self._reported:
-            self.session.finish()
-            self._reported = True
-            self._timer.stop()
-            self._sound.play("finish")
-            result = self.session.result(completed=True)
-            self._show_result(result)
-            self.finished.emit(result)
+        if left is not None and left <= 0 and self.session.started:
+            self._complete(completed=True)
 
     # -- display -------------------------------------------------------
     def _refresh_stats(self) -> None:
-        if self.session is None:
+        if self.session is None or self._state != "running":
             return
         s = self.session
         m = s.metrics()
@@ -195,11 +394,25 @@ class SessionRunner(QWidget):
         else:
             self._finger.setText("")
 
-    def _show_result(self, result: SessionResult) -> None:
+    def _show_result(self, result: SessionResult, completed: bool) -> None:
         m = result.metrics
-        self._result_label.setText(
-            f"Result: {m.net_wpm:.0f} net WPM · {m.gross_wpm:.0f} gross WPM · "
-            f"{m.accuracy:.1f}% accuracy · {result.error_keystrokes} errors · "
-            f"{result.backspaces} backspaces · {format_duration(result.elapsed_s)}"
-        )
-        self._refresh_stats()
+        self._result_title.setText(
+            self._finish_title if completed else "Stopped early")
+        headline_wpm = m.gross_wpm if self.headline == "gross" \
+            else m.net_wpm
+        label = "gross WPM" if self.headline == "gross" else "net WPM"
+        self._result_headline.setText(f"{headline_wpm:.0f} {label}")
+        cells = self._result_cells
+        cells["gross"].setText(f"{m.gross_wpm:.1f}")
+        cells["accuracy"].setText(f"{m.accuracy:.1f}%")
+        cells["cpm"].setText(f"{m.cpm:.0f}")
+        cells["errors"].setText(str(result.error_keystrokes))
+        cells["backspaces"].setText(str(result.backspaces))
+        cells["time"].setText(format_duration(result.elapsed_s))
+        cells["keystrokes"].setText(
+            f"{result.correct_keystrokes} correct / "
+            f"{result.total_keystrokes} total")
+        if not completed:
+            self._result_note.setText(
+                "Stopped early — saved as practice time; "
+                "does not count as a personal record.")

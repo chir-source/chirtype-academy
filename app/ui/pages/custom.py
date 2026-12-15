@@ -103,6 +103,9 @@ class CustomPage(QWidget):
         self._delete_btn.clicked.connect(self._delete)
         self.runner.finished.connect(lambda r: self._record(r))
         self.runner.abandoned.connect(lambda r: self._record(r))
+        self.runner.retry_requested.connect(self._practice)
+        self.runner.setup_requested.connect(
+            lambda: self._editor.setFocus())
         self.refresh()
 
     def refresh(self) -> None:
@@ -196,7 +199,8 @@ class CustomPage(QWidget):
         self.runner.start(text, self.ctx.layout_for(language),
                           time_limit_s=duration,
                           cursor_style=str(self.ctx.setting("cursor_style")),
-                          headline=str(self.ctx.setting("headline_wpm")))
+                          headline=str(self.ctx.setting("headline_wpm")),
+                          finish_title="Practice complete")
 
     def _record(self, result) -> None:
         if result.total_keystrokes == 0:

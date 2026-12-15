@@ -1,5 +1,22 @@
 # Changelog
 
+## 0.1.3 — 2026-12-15
+
+- Fixed the session finish state looking stuck (reported from a real
+  Linux Mint PC after a 60 s test: "it stuck here"). Finishing —
+  timer expiry, text completed, or Stop — now replaces the typing
+  area with a prominent result screen (net/gross WPM, accuracy,
+  correct characters/min, errors, backspaces, time, keystrokes,
+  personal-record note on tests), disables typing input, clears the
+  cursor / next-key hint / remaining count / keyboard highlight, and
+  offers Try again (same settings, new text), Next exercise/lesson
+  in Lessons, and Change settings. Enter retries, Esc returns to
+  setup. Stop mid-session shows a clearly labelled "Stopped early"
+  result that does not count as a record; stopping before typing
+  returns to setup. Results are recorded exactly once. Applies to
+  Tests, Practice, Lessons, Accuracy Training, Custom Practice and
+  runner-based games. Regression tests added (suite 93 → 101 tests).
+
 ## 0.1.2 — 2026-12-15
 
 - Fixed typing text not scrolling (reported from a real Linux Mint
