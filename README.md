@@ -25,7 +25,12 @@ every profile, record and setting.
   database on your machine; typed text is not stored.
 - **Original software and curriculum**, MIT licensed.
 
-![30–60 Day Schedule in Deep Ocean theme](docs/screenshots/schedule-ocean.png)
+## Screenshots
+
+| ![Dashboard with speed, accuracy, streak and weekly progress](docs/screenshots/dashboard-dark.png) | ![Learn to Type lesson with finger-guided keyboard](docs/screenshots/lesson-dark.png) |
+|---|---|
+| ![Bengali typing practice with Probhat keyboard guidance](docs/screenshots/practice-bengali-dark.png) | ![30–60 Day Schedule in Deep Ocean theme](docs/screenshots/schedule-ocean.png) |
+| ![Statistics with net WPM and accuracy charts](docs/screenshots/statistics-dark.png) | ![Settings in the Sunset colour theme](docs/screenshots/settings-sunset.png) |
 
 ## Download the Bengali typing tutor for Windows
 
