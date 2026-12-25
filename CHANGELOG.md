@@ -1,5 +1,19 @@
 # Changelog
 
+## 0.4.1 — 2026-12-25
+
+- **Next button after drills:** weak-key/accuracy/test result now
+  offers “Next: …” for the next unfinished plan practice.
+- **My Plan moves on:** a completed lesson is no longer repeated
+  as “continue previous exercise”; the next unfinished lesson is
+  recommended. Dashboard gains **Start next practice**.
+- **Line wrap fixed:** the space at a line break no longer paints
+  over the next line's first character.
+- **Shift guidance:** capitals/symbols instruct the opposite-hand
+  Shift (highlighted on the virtual keyboard); wrong case shows a
+  clear “Wrong case … counted as an error” message.
+- No schema change; existing data and internal ids preserved.
+
 ## 0.4.0 — 2026-12-15
 
 - **Renamed: ChirType Academy — English & Bengali Typing Tutor**

@@ -34,12 +34,14 @@ def _card(parent_layout, row, col, label) -> StatCard:
 
 class DashboardPage(QWidget):
     def __init__(self, stats: StatsRepository, ctx=None,
-                 on_open_plan=None, on_open_schedule=None, parent=None):
+                 on_open_plan=None, on_open_schedule=None,
+                 on_start_next=None, parent=None):
         super().__init__(parent)
         self._stats = stats
         self._ctx = ctx
         self._on_open_plan = on_open_plan
         self._on_open_schedule = on_open_schedule
+        self._on_start_next = on_start_next
         self._profile_id: int | None = None
         self._profile_name = ""
         self._palette: Palette | None = None
@@ -105,6 +107,11 @@ class DashboardPage(QWidget):
         plan_title.setObjectName("sectionTitle")
         plan_title_row.addWidget(plan_title)
         plan_title_row.addStretch(1)
+        self._start_next_btn = QPushButton("▶ Start next practice")
+        self._start_next_btn.setObjectName("primary")
+        self._start_next_btn.setToolTip(
+            "Start the next unfinished practice in today's plan")
+        plan_title_row.addWidget(self._start_next_btn)
         self._open_plan_btn = QPushButton("Open my plan")
         self._open_plan_btn.setObjectName("primary")
         plan_title_row.addWidget(self._open_plan_btn)
@@ -117,6 +124,10 @@ class DashboardPage(QWidget):
             self._open_plan_btn.clicked.connect(on_open_plan)
         else:
             self._open_plan_btn.setVisible(False)
+        if on_start_next is not None:
+            self._start_next_btn.clicked.connect(on_start_next)
+        else:
+            self._start_next_btn.setVisible(False)
 
         # 30-60 day schedule summary
         schedule_card = QFrame()
@@ -282,6 +293,14 @@ class DashboardPage(QWidget):
                 f"{plan.done_count}/{len(plan.items)} done · "
                 f"about {plan.total_minutes} minutes total.")
             self._plan_summary.setText("\n".join(lines))
+            nxt = next((i for i in plan.items
+                        if not i.done_today and i.kind != "guide"), None)
+            self._start_next_btn.setText(
+                "▶ Start next practice" if nxt else
+                "▶ Start extra practice")
+            self._start_next_btn.setToolTip(
+                f"Next: {nxt.title}" if nxt else
+                "Today's plan is complete — start an accuracy drill")
 
         self._refresh_schedule_summary()
         self._recent.clear()

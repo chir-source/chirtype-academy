@@ -78,10 +78,10 @@ def test_plan_difficulty_adjusts_and_completion():
                       done_lesson_ids_today={"l1"})
     assert plan.difficulty == "accuracy_first"
     assert plan.items[0].done_today is True
-    assert plan.items[1].done_today is True
-    assert "not mastered" in plan.items[1].reason
+    assert plan.items[1].lesson_id == "l2"  # completed l1 moves on
+    assert plan.items[1].done_today is False
     assert plan.items[2].kind == "accuracy"
-    assert plan.done_count == 2
+    assert plan.done_count == 1
 
 
 def test_personalised_text_respects_taught_keys_and_weights_weak():

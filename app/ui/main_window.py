@@ -103,7 +103,8 @@ class MainWindow(QMainWindow):
             self.stats, ctx=ctx,
             on_open_plan=lambda: self._sidebar.setCurrentRow(PAGE_LEARN),
             on_open_schedule=lambda: self._sidebar.setCurrentRow(
-                PAGE_SCHEDULE))
+                PAGE_SCHEDULE),
+            on_start_next=self._dashboard_start_next)
         self.schedule_page = SchedulePage(
             ctx,
             on_start_lesson=self._schedule_start_lesson,
@@ -198,6 +199,10 @@ class MainWindow(QMainWindow):
         if profile is not None:
             self._activate_profile(profile)
             self._sidebar.setCurrentRow(0)
+
+    def _dashboard_start_next(self) -> None:
+        self._sidebar.setCurrentRow(PAGE_LEARN)
+        self.learn_page.start_next_practice()
 
     # -- schedule one-click starts -------------------------------------
     def _schedule_start_lesson(self, lesson_id: str, language: str) -> None:

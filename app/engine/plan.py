@@ -103,8 +103,12 @@ def build_plan(*, language: str = "en",
     plan = DailyPlan(difficulty=difficulty,
                      difficulty_reason=difficulty_reason)
 
+    # Completed means move on: only an unfinished lesson is "next".
+    # (Previously first-unmastered repeated a completed lesson every
+    # day until mastery, which read as "continue previous exercise".)
     next_lesson = next(
-        (l for l in lessons if statuses.get(l["id"]) != "mastered"), None)
+        (l for l in lessons
+         if statuses.get(l["id"]) not in ("completed", "mastered")), None)
 
     if session_count == 0 or (not weak and not statuses):
         # Honest starter plan — nothing is known about weaknesses yet.
@@ -148,11 +152,7 @@ def build_plan(*, language: str = "en",
     # 2) Next lesson (mastery-aware).
     if next_lesson is not None:
         status = statuses.get(next_lesson["id"], "available")
-        if status == "completed":
-            reason = ("You completed this lesson but have not mastered it "
-                      "yet (95% accuracy at level speed). One more pass "
-                      "locks it in.")
-        elif status == "in_progress":
+        if status == "in_progress":
             reason = "You started this lesson — finishing it keeps the course moving."
         else:
             reason = (f"Next in your course (Level {next_lesson['level']}). "
@@ -164,7 +164,7 @@ def build_plan(*, language: str = "en",
     else:
         plan.items.append(PlanItem(
             kind="lesson", title="Course review drill",
-            reason="Every lesson is mastered — review keeps speed and "
+            reason="Every lesson is completed — review keeps speed and "
                    "accuracy sharp.",
             minutes=5, mode="rhythm",
             done_today="plan_accuracy" in done_kinds))

@@ -37,11 +37,11 @@ every profile, record and setting.
 Get the latest release from the
 [GitHub releases](https://github.com/chir-source/chirtype-academy/releases)
 page. All downloads are 64-bit and fully offline; verify them
-against `SHA256SUMS-0.4.0.txt` on the release page.
+against `SHA256SUMS-0.4.1.txt` on the release page.
 
 ### Windows 10/11 — installer (recommended)
 
-Download **`ChirType-Academy-0.4.0-Windows-Setup.exe`** and run it.
+Download **`ChirType-Academy-0.4.1-Windows-Setup.exe`** and run it.
 It installs for your user account only (no administrator password),
 adds a Start Menu shortcut (desktop shortcut optional), and upgrades
 in place keeping your data in `%LOCALAPPDATA%\ChirTypeAcademy`.
@@ -50,12 +50,12 @@ unless you delete it yourself.
 
 The installer is **not code-signed**, so Windows SmartScreen may
 show "Windows protected your PC" — click **More info → Run anyway**.
-Checking the file against `SHA256SUMS-0.4.0.txt` confirms it is the
+Checking the file against `SHA256SUMS-0.4.1.txt` confirms it is the
 genuine release file.
 
 ### Windows — portable zip (no installation)
 
-Download **`ChirType-Academy-0.4.0-Windows-Portable.zip`**, unzip
+Download **`ChirType-Academy-0.4.1-Windows-Portable.zip`**, unzip
 anywhere, and run `ChirTypeAcademy.exe`. Same data folder as the
 installer edition. See `README-WINDOWS.txt` inside the zip,
 including Bengali keyboard setup on Windows (Win+Space to switch).
@@ -70,7 +70,7 @@ Windows and vice versa.
 ### Debian / Ubuntu / Linux Mint — `.deb` (recommended)
 
 ```bash
-sudo apt install ./ChirType-Academy-0.4.0-Linux-amd64.deb
+sudo apt install ./ChirType-Academy-0.4.1-Linux-amd64.deb
 chirtype-academy
 ```
 
@@ -81,15 +81,15 @@ old `typing-academy` command still works too.)
 ### Fedora / Arch / openSUSE / any distro — AppImage
 
 ```bash
-chmod +x ChirType-Academy-0.4.0-Linux-x86_64.AppImage
-./ChirType-Academy-0.4.0-Linux-x86_64.AppImage
+chmod +x ChirType-Academy-0.4.1-Linux-x86_64.AppImage
+./ChirType-Academy-0.4.1-Linux-x86_64.AppImage
 ```
 
 ### Any distro, no installation — portable tarball
 
 ```bash
-tar -xzf ChirType-Academy-0.4.0-Linux-Portable.tar.gz
-cd chirtype-academy-0.4.0
+tar -xzf ChirType-Academy-0.4.1-Linux-Portable.tar.gz
+cd chirtype-academy-0.4.1
 ./chirtype-academy
 ```
 

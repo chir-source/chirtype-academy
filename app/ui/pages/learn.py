@@ -46,6 +46,7 @@ class LearnPage(QWidget):
         self._last_exercise_index = 0
         self._next_lesson_id = None
         self._plan_buttons: list[QPushButton] = []
+        self._next_plan_item: PlanItem | None = None
 
         layout = QVBoxLayout(self)
         layout.setContentsMargins(28, 20, 28, 20)
@@ -237,7 +238,7 @@ class LearnPage(QWidget):
                 f"Level {lesson.level} · {lesson.title}"
                 + (f" — {badge}" if badge else ""))
             self._list.addItem(item)
-            if recommended_row is None and status != "mastered":
+            if recommended_row is None and status not in ("completed", "mastered"):
                 recommended_row = self._list.count() - 1
         self._progress_label.setText(
             f"{done} of {len(lessons)} lessons completed · ★ = mastered. "
@@ -369,7 +370,31 @@ class LearnPage(QWidget):
         self._exercise_index = self._last_exercise_index
         self._start_exercise()
 
+    def start_next_practice(self) -> bool:
+        """Dashboard one-click: first unfinished plan practice."""
+        language = str(self.ctx.setting("language") or "en")
+        idx = self._language.findData(language)
+        if idx >= 0 and idx != self._language.currentIndex():
+            self._language.setCurrentIndex(idx)
+        else:
+            self.refresh(preserve=False)
+        plan = plan_for(self.ctx, self._language.currentData())
+        for item in plan.items:
+            if not item.done_today and item.kind != "guide":
+                self._start_plan_item(item)
+                return True
+        # All today's plan done: a fresh accuracy practice, never
+        # silently repeat the completed lesson.
+        self._start_plan_item(PlanItem(
+            kind="accuracy", title="Accuracy drill (slow & exact)",
+            reason="", minutes=4, mode="accuracy"))
+        return True
+
     def _continue_next(self) -> None:
+        if self._next_plan_item is not None:
+            item, self._next_plan_item = self._next_plan_item, None
+            self._start_plan_item(item)
+            return
         if self._next_lesson_id:
             for row in range(self._list.count()):
                 if self._list.item(row).data(
@@ -418,7 +443,28 @@ class LearnPage(QWidget):
                     kind=kind, language=language, category=category,
                     result=result, profile_id=profile_id,
                     target_duration_s=limit)
+            self._plan_ctx = None
             self.refresh(preserve=True)
+            if result.completed:
+                plan = plan_for(self.ctx, language)
+                nxt = next((i for i in plan.items
+                            if not i.done_today and i.kind != "guide"),
+                           None)
+                if nxt is None:
+                    nxt = PlanItem(
+                        kind="accuracy",
+                        title="Accuracy drill (slow & exact)",
+                        reason="", minutes=4, mode="accuracy")
+                    self.runner.set_result_note(
+                        "★ Today's plan complete — extra practice is ready.")
+                self._next_plan_item = nxt
+                label = nxt.title
+                if len(label) > 34:
+                    label = label[:33] + "…"
+                self.runner.set_continue_label(f"Next: {label}")
+            else:
+                self._next_plan_item = None
+                self.runner.set_continue_label(None)
             return
         profile_id, lesson = self._session_ctx or (
             self.ctx.profile_id(), self._lesson)

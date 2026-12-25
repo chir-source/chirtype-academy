@@ -11,7 +11,7 @@
 set -e
 cd "$(dirname "$0")/.."
 PROJECT_ROOT="$PWD"
-VERSION="0.4.0"
+VERSION="0.4.1"
 OUT_DIR="${1:-$PROJECT_ROOT/packaging}"
 NAME="chirtype-academy-${VERSION}"
 STAGE="$PROJECT_ROOT/packaging/portable-root/$NAME"

@@ -1,11 +1,11 @@
 # ChirType Academy — English & Bengali Typing Tutor — User Manual
 
-Version 0.4.0 · For Linux Mint 22+ (Cinnamon, x86_64) and Windows 10/11 (64-bit)
+Version 0.4.1 · For Linux Mint 22+ (Cinnamon, x86_64) and Windows 10/11 (64-bit)
 
 ## Install
 
 ```bash
-sudo apt install ./ChirType-Academy-0.4.0-Linux-amd64.deb
+sudo apt install ./ChirType-Academy-0.4.1-Linux-amd64.deb
 chirtype-academy
 ```
 
@@ -18,9 +18,9 @@ yourself if you also want the data gone.
 
 ### Windows
 
-Run `ChirType-Academy-0.4.0-Windows-Setup.exe` (per-user install,
+Run `ChirType-Academy-0.4.1-Windows-Setup.exe` (per-user install,
 no administrator password; Start Menu shortcut, optional desktop
-shortcut), or unzip `ChirType-Academy-0.4.0-Windows-Portable.zip`
+shortcut), or unzip `ChirType-Academy-0.4.1-Windows-Portable.zip`
 anywhere and run `ChirTypeAcademy.exe`. The installer is not
 code-signed, so SmartScreen may say "Windows protected your PC" —
 click **More info → Run anyway**. Upgrading keeps your data;

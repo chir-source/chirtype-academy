@@ -45,6 +45,8 @@ class SessionRunner(QWidget):
         self._state = "idle"        # idle | running | finished
         self._finish_title = "Finished"
         self._continue_label: str | None = None
+        self._feedback = ""
+        self._feedback_at = -1
         self.headline = "net"   # or "gross" (Settings)
 
         layout = QVBoxLayout(self)
@@ -103,6 +105,7 @@ class SessionRunner(QWidget):
 
         self.view.progress.connect(self._on_progress)
         self.view.wrong_key.connect(self._on_wrong)
+        self.view.case_error.connect(self._on_case_error)
         self.view.finished.connect(
             lambda: self._complete(completed=True))
         self._pause_btn.clicked.connect(self._toggle_pause)
@@ -255,6 +258,7 @@ class SessionRunner(QWidget):
         self.view.set_cursor_style(cursor_style)
         self.keyboard.set_layout(layout_name)
         self._result_note.setText("")
+        self._feedback = ""
         self._pause_btn.setText("Pause")
         self._apply_state()
         self._timer.start()
@@ -334,6 +338,15 @@ class SessionRunner(QWidget):
         self._sound.play("click")
         self._refresh_stats()
 
+    def _on_case_error(self, expected: str, typed: str) -> None:
+        from app.engine.layouts import shift_instruction
+        instruction = shift_instruction(
+            expected, self.keyboard._layout)
+        self._feedback = (
+            f"Wrong case: “{expected}” needs {instruction} "
+            f"(you typed “{typed}”) — counted as an error")
+        self._feedback_at = self.session.position if self.session else -1
+
     def _on_wrong(self, char: str) -> None:
         if self._state != "running":
             return
@@ -412,10 +425,14 @@ class SessionRunner(QWidget):
         self._remaining.setText(f"{s.remaining} characters left")
         self.keyboard.set_next_char(s.current_unit)
         finger = self.keyboard.next_finger_name
-        if s.current_unit == " ":
+        if self._feedback and s.position <= self._feedback_at:
+            self._finger.setText(self._feedback)
+        elif s.current_unit == " ":
             self._finger.setText("Next: Space — thumbs")
         elif finger:
-            self._finger.setText(f"Next: {s.current_unit} — {finger}")
+            instruction = self.keyboard.next_instruction
+            suffix = f" — {instruction}" if instruction else f" — {finger}"
+            self._finger.setText(f"Next: {s.current_unit}{suffix}")
         elif s.current_unit:
             self._finger.setText(f"Next: {s.current_unit}")
         else:

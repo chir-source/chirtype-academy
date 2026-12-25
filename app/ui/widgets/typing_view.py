@@ -22,6 +22,7 @@ from app.ui.fonts import app_font
 class TypingView(QWidget):
     progress = Signal()          # a keystroke changed the session
     wrong_key = Signal(str)      # physical character typed wrongly
+    case_error = Signal(str, str)  # expected, typed (wrong case only)
     finished = Signal()
 
     def __init__(self, parent=None):
@@ -124,9 +125,13 @@ class TypingView(QWidget):
         if self.session is None:
             return
         for cluster in segment(text)[:self.MAX_CLUSTERS_PER_EVENT]:
+            expected = self.session.current_unit
             result = self.session.feed(cluster)
             if result is False:
                 self.wrong_key.emit(cluster)
+                if expected and expected != cluster and \
+                        expected.lower() == cluster.lower():
+                    self.case_error.emit(expected, cluster)
         self.progress.emit()
         self.update()
         if self.session.finished:
@@ -160,11 +165,14 @@ class TypingView(QWidget):
                 x += w
                 i += 1
             if i < len(target) and target[i] == " ":
-                if x + space_w > max_width:
+                if x + space_w > max_width and line:
+                    # Keep the wrap space at the END of this line with
+                    # real width. Zero-width at next line start painted
+                    # its cursor over that line's first character.
+                    line.append((i, " ", max(max_width - space_w, 0),
+                                 space_w))
                     lines.append(line)
                     line, x = [], 0
-                    # space at line start: still record it (invisible)
-                    line.append((i, " ", 0, 0))
                 else:
                     line.append((i, " ", x, space_w))
                     x += space_w

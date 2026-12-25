@@ -19,7 +19,7 @@ jobs:
     runs-on: windows-latest
     env:
       QT_QPA_PLATFORM: offscreen
-      APP_VERSION: "0.4.0"
+      APP_VERSION: "0.4.1"
     steps:
       - uses: actions/checkout@v4
 

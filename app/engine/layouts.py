@@ -99,3 +99,17 @@ def finger_for_char(char: str, layout: str = "qwerty") -> int | None:
 
 def hand_for_finger(finger: int) -> str:
     return "left" if finger in (1, 2, 3, 4, 9) else "right"
+
+
+def needs_shift(char: str, layout: str = "qwerty") -> bool:
+    key = key_for_char(char, layout)
+    return bool(key and key.shifted == char and key.label != char)
+
+
+def shift_instruction(char: str, layout: str = "qwerty") -> str:
+    """Plain instruction, opposite-hand Shift (TypingMaster-style)."""
+    key = key_for_char(char, layout)
+    if not key or not needs_shift(char, layout):
+        return ""
+    shift_hand = "Right" if hand_for_finger(key.finger) == "left" else "Left"
+    return f"hold {shift_hand} Shift + {FINGER_NAMES[key.finger]}"

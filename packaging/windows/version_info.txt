@@ -18,12 +18,12 @@ VSVersionInfo(
           '040904B0',
           [StringStruct('CompanyName', 'Sathi Patra'),
            StringStruct('FileDescription', 'ChirType Academy - English & Bengali Typing Tutor'),
-           StringStruct('FileVersion', '0.4.0'),
+           StringStruct('FileVersion', '0.4.1'),
            StringStruct('InternalName', 'ChirTypeAcademy'),
            StringStruct('LegalCopyright', 'Copyright (c) 2026 Sathi Patra. MIT Licence.'),
            StringStruct('OriginalFilename', 'ChirTypeAcademy.exe'),
            StringStruct('ProductName', 'ChirType Academy'),
-           StringStruct('ProductVersion', '0.4.0')])
+           StringStruct('ProductVersion', '0.4.1')])
       ]),
     VarFileInfo([VarStruct('Translation', [1033, 1200])])
   ]

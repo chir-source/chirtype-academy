@@ -1,11 +1,11 @@
 ; Inno Setup script: ChirType Academy — English & Bengali Typing Tutor (Windows) (per-user install,
 ; no administrator rights needed). Build on Windows after PyInstaller:
-;   iscc /DMyAppVersion=0.4.0 packaging\windows\typing-academy.iss
+;   iscc /DMyAppVersion=0.4.1 packaging\windows\typing-academy.iss
 ; Data lives in %LOCALAPPDATA%\ChirTypeAcademy and is NOT touched by
 ; install, upgrade or uninstall.
 
 #ifndef MyAppVersion
-  #define MyAppVersion "0.4.0"
+  #define MyAppVersion "0.4.1"
 #endif
 #define MyAppName "ChirType Academy"
 #define MyAppExeName "ChirTypeAcademy.exe"

@@ -7,7 +7,7 @@ from PySide6.QtGui import QColor, QFont, QPainter
 from PySide6.QtWidgets import QWidget
 
 from app.engine.layouts import (
-    FINGER_COLOURS, FINGER_NAMES, LAYOUTS, Key, key_for_char,
+    FINGER_COLOURS, FINGER_NAMES, LAYOUTS, Key, key_for_char, needs_shift, shift_instruction,
 )
 from app.ui.theme import DARK, Palette
 from app.ui.fonts import app_font
@@ -87,6 +87,12 @@ class VirtualKeyboard(QWidget):
         super().mousePressEvent(event)
 
     @property
+    def next_instruction(self) -> str:
+        if not self._next_char:
+            return ""
+        return shift_instruction(self._next_char, self._layout)
+
+    @property
     def next_finger_name(self) -> str | None:
         if not self._next_char:
             return None
@@ -125,10 +131,22 @@ class VirtualKeyboard(QWidget):
                                is_next=key is next_key,
                                is_wrong=key is wrong_key)
                 x += w + gap
-        # Spacebar row
+        # Bottom row: Shift keys either side of spacebar; the
+        # opposite-hand Shift lights up for capitals/symbols.
         y = margin + len(rows) * (key_h + gap)
-        space_w = self.width() * 0.42
+        space_w = self.width() * 0.36
         space_x = (self.width() - space_w) / 2
+        shift_w = max((space_x - margin - gap), 40)
+        instruction = self.next_instruction
+        for label, finger, x in (("Left Shift", 1, margin),
+                                 ("Right Shift", 8,
+                                  space_x + space_w + gap)):
+            key = Key(label, finger)
+            self._rects.append((QRectF(x, y, shift_w, key_h), key))
+            self._draw_key(painter, key, x, y, shift_w, key_h,
+                           font, small,
+                           is_next=label in instruction,
+                           label=label)
         space_key = Key(" ", 9)
         self._rects.append((QRectF(space_x, y, space_w, key_h), space_key))
         self._draw_key(painter, space_key, space_x, y, space_w, key_h,

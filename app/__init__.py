@@ -6,7 +6,7 @@ arrived — Linux package name and data paths are unchanged so
 existing users upgrade in place and keep all data).
 """
 
-__version__ = "0.4.0"
+__version__ = "0.4.1"
 APP_NAME = "ChirType Academy"
 APP_SUBTITLE = "English & Bengali Typing Tutor"
 APP_FULL_NAME = f"{APP_NAME} — {APP_SUBTITLE}"
