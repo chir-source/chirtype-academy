@@ -4,12 +4,14 @@ from __future__ import annotations
 
 from datetime import datetime
 
+from PySide6.QtCore import Qt
 from PySide6.QtWidgets import (
     QFrame, QGridLayout, QHBoxLayout, QLabel, QListWidget, QListWidgetItem,
     QPushButton, QScrollArea, QVBoxLayout, QWidget,
 )
 
 from app.data.repositories import DashboardSummary, StatsRepository
+from app.ui.shrink import shrink
 from app.ui.theme import Palette
 from app.ui.widgets.charts import WeeklyBarChart
 from app.ui.widgets.stat_card import StatCard
@@ -50,6 +52,10 @@ class DashboardPage(QWidget):
         outer.setContentsMargins(0, 0, 0, 0)
         scroll = QScrollArea()
         scroll.setWidgetResizable(True)
+        # Dashboard must fit the window width; wider Windows fonts
+        # must wrap/shrink content, never push it off-screen.
+        scroll.setHorizontalScrollBarPolicy(
+            Qt.ScrollBarPolicy.ScrollBarAlwaysOff)
         outer.addWidget(scroll)
         content = QWidget()
         scroll.setWidget(content)
@@ -105,6 +111,7 @@ class DashboardPage(QWidget):
         plan_title_row = QHBoxLayout()
         plan_title = QLabel("My Plan — today")
         plan_title.setObjectName("sectionTitle")
+        plan_title.setWordWrap(True)
         plan_title_row.addWidget(plan_title)
         plan_title_row.addStretch(1)
         self._start_next_btn = QPushButton("▶ Start next practice")
@@ -138,6 +145,7 @@ class DashboardPage(QWidget):
         schedule_title_row = QHBoxLayout()
         schedule_title = QLabel("30–60 Day Schedule")
         schedule_title.setObjectName("sectionTitle")
+        schedule_title.setWordWrap(True)
         schedule_title_row.addWidget(schedule_title)
         schedule_title_row.addStretch(1)
         self._open_schedule_btn = QPushButton("Open schedule")
@@ -160,6 +168,7 @@ class DashboardPage(QWidget):
         rec_layout.setContentsMargins(18, 14, 18, 14)
         rec_title = QLabel("Learning recommendation")
         rec_title.setObjectName("sectionTitle")
+        rec_title.setWordWrap(True)
         self._recommendation = QLabel("")
         self._recommendation.setWordWrap(True)
         rec_layout.addWidget(rec_title)
@@ -169,11 +178,23 @@ class DashboardPage(QWidget):
         # Recent results
         recent_title = QLabel("Recent results")
         recent_title.setObjectName("sectionTitle")
+        recent_title.setWordWrap(True)
         self._recent = QListWidget()
         self._recent.setObjectName("plainList")
         self._recent.setMinimumHeight(120)
+        self._recent.setWordWrap(True)
+        self._recent.setHorizontalScrollBarPolicy(
+            Qt.ScrollBarPolicy.ScrollBarAlwaysOff)
         layout.addWidget(recent_title)
         layout.addWidget(self._recent)
+        # Windows CI regression: Segoe UI metrics made the plan-card
+        # row (title + Start next + Open my plan) force the whole
+        # dashboard wider than the 900px minimum window, pushing the
+        # title label to x=895 on a 678px page. Let every dashboard
+        # control shrink below its text width, as other pages do.
+        shrink(content)
+        for widget in content.findChildren(QWidget):
+            shrink(widget)
         layout.addStretch(1)
 
     def _refresh_schedule_summary(self) -> None:

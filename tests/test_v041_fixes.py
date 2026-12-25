@@ -80,3 +80,24 @@ def test_weak_drill_next_and_dashboard_button(qapp,db):
     dash.set_profile(profile.id,"Next"); dash.show(); qapp.processEvents()
     assert dash._start_next_btn.isVisible()
     dash._start_next_btn.click(); assert fired==[1]
+
+def test_dashboard_shrinks_at_minimum_window(qapp,db):
+    """Windows CI: wide Segoe metrics forced dashboard past page width."""
+    from PySide6.QtCore import Qt
+    from PySide6.QtWidgets import QLabel,QScrollArea,QSizePolicy
+    from app.data.repositories import ProfileRepository,StatsRepository
+    from app.ui.pages.dashboard import DashboardPage
+    profile=ProfileRepository(db).create("Narrow")
+    dash=DashboardPage(StatsRepository(db),on_open_plan=lambda:None,
+        on_start_next=lambda:None,on_open_schedule=lambda:None)
+    dash.set_profile(profile.id,"Narrow")
+    dash.resize(678,600); dash.show(); qapp.processEvents()
+    scroll=dash.findChild(QScrollArea)
+    assert scroll.horizontalScrollBarPolicy()==Qt.ScrollBarPolicy.ScrollBarAlwaysOff
+    for btn in (dash._start_next_btn,dash._open_plan_btn,dash._open_schedule_btn):
+        assert btn.minimumWidth()==0
+        assert btn.sizePolicy().horizontalPolicy()==QSizePolicy.Policy.Ignored
+    for label in dash.findChildren(QLabel):
+        if label.isVisible() and label.width()>0:
+            right=label.mapTo(dash,label.rect().topRight()).x()
+            assert right<=dash.width()+2,(label.text()[:40],right,dash.width())
